@@ -1,7 +1,7 @@
 # ADR-0001: Tempo architecture — hosting, data, clients, Timer Sync and offline sync
 
 **Date**: 2026-11-30
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-168
 

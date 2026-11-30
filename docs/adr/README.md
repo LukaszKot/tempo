@@ -6,4 +6,4 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 
 | ADR | Title | Status | Date | Jira |
 |-----|-------|--------|------|------|
-| [0001](0001-tempo-architecture.md) | Tempo architecture — hosting, data, clients, Timer Sync and offline sync | proposed | 2026-11-30 | PA-168 |
+| [0001](0001-tempo-architecture.md) | Tempo architecture — hosting, data, clients, Timer Sync and offline sync | accepted | 2026-11-30 | PA-168 |

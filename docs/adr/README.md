@@ -1,0 +1,9 @@
+# Architecture Decision Records
+
+Nygard format (Title/Status/Context/Decision/Consequences), following `platform`'s `docs/adr/template.md` (copied here as `template.md`). Every ADR is written with `Status: proposed` — only the user marks one `accepted`, `deprecated`, or `superseded by ADR-NNNN` (see `CLAUDE.md` § ADRs).
+
+Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps environment ADR-0004, SQL server ADR-0005); those numbers refer to `platform`, not this list.
+
+| ADR | Title | Status | Date | Jira |
+|-----|-------|--------|------|------|
+| [0001](0001-tempo-architecture.md) | Tempo architecture — hosting, data, clients, Timer Sync and offline sync | proposed | 2026-11-30 | PA-168 |

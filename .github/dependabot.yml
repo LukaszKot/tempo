@@ -1,7 +1,17 @@
 version: 2
 updates:
-  # NuGet and npm entries are added by the tickets that create those projects.
+  # npm entries are added by the tickets that create those projects.
   - package-ecosystem: "github-actions"
     directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "nuget"
+    directory: "/api"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "docker"
+    directory: "/api/src/Hosts/Tempo.Api"
     schedule:
       interval: "weekly"

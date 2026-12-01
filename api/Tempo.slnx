@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Tempo.SharedKernel/Tempo.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/Tempo.Api/Tempo.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Timer/">
+    <Project Path="src/Modules/Timer/Tempo.Timer.Application/Tempo.Timer.Application.csproj" />
+    <Project Path="src/Modules/Timer/Tempo.Timer.Contracts/Tempo.Timer.Contracts.csproj" />
+    <Project Path="src/Modules/Timer/Tempo.Timer.Domain/Tempo.Timer.Domain.csproj" />
+    <Project Path="src/Modules/Timer/Tempo.Timer.Infrastructure/Tempo.Timer.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tempo.Api.Tests/Tempo.Api.Tests.csproj" />
+    <Project Path="tests/Tempo.Architecture.Tests/Tempo.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Tempo.Timer.Domain/Tempo.Timer.Domain.csproj" />
+    <ProjectReference Include="../Tempo.Timer.Contracts/Tempo.Timer.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

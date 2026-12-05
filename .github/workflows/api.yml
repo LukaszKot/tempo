@@ -45,6 +45,13 @@ jobs:
     permissions:
       contents: read
       packages: write
+    strategy:
+      matrix:
+        include:
+          - image: tempo-api
+            host: Tempo.Api
+          - image: tempo-migrations
+            host: Tempo.Migrations
     steps:
       - uses: actions/checkout@v7
 
@@ -53,7 +60,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/lukaszkot/tempo-api
+          images: ghcr.io/lukaszkot/${{ matrix.image }}
           tags: |
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
@@ -68,7 +75,50 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: api
-          file: api/src/Hosts/Tempo.Api/Dockerfile
+          file: api/src/Hosts/${{ matrix.host }}/Dockerfile
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Matches docker/metadata-action's type=sha tag.
+      - name: Set image tag
+        run: echo "TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Deploy API
+        run: |
+          az containerapp update -g "$RG" -n ca-tempo-api \
+            --image "ghcr.io/lukaszkot/tempo-api:$TAG" --output none
+
+      # Only points the job at the new image. T6 (PA-172) starts it before
+      # the API rollout.
+      - name: Update migration job
+        run: |
+          az containerapp job update -g "$RG" -n caj-tempo-migrate \
+            --image "ghcr.io/lukaszkot/tempo-migrations:$TAG" --output none
+
+      # The first request after idle waits for a replica to start, so retry.
+      - name: Check /health
+        run: |
+          fqdn=$(az containerapp show -g "$RG" -n ca-tempo-api \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 \
+            --retry-all-errors --max-time 60 "https://$fqdn/health"

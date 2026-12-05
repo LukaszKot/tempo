@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/src/Hosts/">
     <Project Path="src/Hosts/Tempo.Api/Tempo.Api.csproj" />
+    <Project Path="src/Hosts/Tempo.Migrations/Tempo.Migrations.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/Timer/">

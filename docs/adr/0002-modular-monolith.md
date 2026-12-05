@@ -21,7 +21,9 @@ The API is a **modular monolith** with the same layout as TaskHive.
 
 - Each module lives in `api/src/Modules/<Module>/` as four projects: `Tempo.<Module>.Domain`, `.Application`, `.Infrastructure` and `.Contracts`.
 - Shared base types live in `api/src/BuildingBlocks/Tempo.SharedKernel`.
-- There is **one host**, `api/src/Hosts/Tempo.Api`, which is the only image (`ghcr.io/lukaszkot/tempo-api`, see ADR-0001).
+- There are **two hosts**, each its own image:
+  - `api/src/Hosts/Tempo.Api` is the API (`ghcr.io/lukaszkot/tempo-api`, see ADR-0001). It runs as the container app.
+  - `api/src/Hosts/Tempo.Migrations` applies the EF Core migrations (`ghcr.io/lukaszkot/tempo-migrations`). It runs as a manually triggered Container Apps Job (PA-171), because migrations run inside Azure (ADR-0001). It runs under its own identity, `id-tempo-migrations`, which owns the schema (`db_owner`, PA-278), so the API's identity keeps only the roles it needs.
 
 Planned modules:
 
@@ -57,7 +59,7 @@ Boundaries are enforced by `api/tests/Tempo.Architecture.Tests`:
 ### Positive
 - Areas stay separated as the API grows, and the build enforces it.
 - Same layout and architecture tests as TaskHive, so patterns carry over between the two repos.
-- Still one image, one container app and one pipeline.
+- Still one container app and one pipeline. The migrations image is a second build of the same solution, not a separate service.
 
 ### Negative
 - Four projects per module instead of one layered set.

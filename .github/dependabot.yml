@@ -15,3 +15,8 @@ updates:
     directory: "/api/src/Hosts/Tempo.Api"
     schedule:
       interval: "weekly"
+
+  - package-ecosystem: "docker"
+    directory: "/api/src/Hosts/Tempo.Migrations"
+    schedule:
+      interval: "weekly"

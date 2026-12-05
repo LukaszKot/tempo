@@ -1,0 +1,62 @@
+# Infrastructure
+
+There's one Terraform config, `main/`. It runs only in GitHub Actions (`.github/workflows/terraform.yml`):
+- on pull requests that touch `infra/main/**`: `fmt -check`, `validate` and `plan`;
+- on push to `main`: `apply`.
+
+It's never initialised, planned or applied locally against real infrastructure.
+
+This repo has no bootstrap. `platform`'s bootstrap creates the resource group `rg-tempo`, the `tempo` state container and the GitHub Actions OIDC identity (platform ADR-0007, PA-276). The identity has:
+- Contributor and User Access Administrator on `rg-tempo`;
+- Storage Blob Data Contributor on its own state container only;
+- access to the shared Container Apps environment (PA-277).
+
+CI signs in with OIDC and has no client secret. The azurerm provider and the azurerm backend request their own federated token (`ARM_USE_OIDC`), so the Terraform workflow has no `azure/login` step.
+
+## GitHub Actions settings
+
+This repo is public, and so are its Actions logs. Identifiers are therefore **Secrets**, which GitHub masks in logs. Plain resource names are **Variables**. No values are committed here.
+
+Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json apps` for the per-app values) into **Settings → Secrets and variables → Actions**:
+
+| Name | Kind | Platform output |
+|---|---|---|
+| `AZURE_CLIENT_ID` | Secret | `apps["tempo"].github_actions_client_id` |
+| `AZURE_TENANT_ID` | Secret | `azure_tenant_id` |
+| `AZURE_SUBSCRIPTION_ID` | Secret | `azure_subscription_id` |
+| `TFSTATE_STORAGE_ACCOUNT` | Secret | `tfstate_storage_account_name` |
+| `CONTAINER_APPS_ENVIRONMENT_ID` | Secret | `container_apps_environment_id` (platform `infra/main`, not bootstrap) |
+| `TFSTATE_RESOURCE_GROUP` | Variable | `tfstate_resource_group_name` |
+| `AZURE_RESOURCE_GROUP` | Variable | `apps["tempo"].resource_group_name` |
+| `TFSTATE_CONTAINER` | Variable | `apps["tempo"].tfstate_container_name` |
+
+The workflow sets the state key, `main.tfstate`.
+
+## `infra/main` outputs
+
+| Output | What it is |
+|---|---|
+| `resource_group_location` | The location of `rg-tempo`. Nothing consumes it. It shows that CI can read the resource group. |
+| `api_fqdn` | The API's public hostname. |
+| `api_identity_client_id`, `migrations_identity_client_id` | Client IDs of the API and migrations managed identities. Sensitive. `platform` creates database users from them (PA-278). |
+| `api_identity_principal_id`, `migrations_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
+
+Non-sensitive outputs are visible in the `Terraform apply` step log of the merge-to-main run. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
+
+```sh
+az identity show -g rg-tempo -n id-tempo-api --query clientId -o tsv
+az identity show -g rg-tempo -n id-tempo-migrations --query clientId -o tsv
+```
+
+## Container apps
+
+`container_apps.tf` puts two things into platform's shared environment, in West Europe:
+
+- `ca-tempo-api`, the API container app. It scales to zero and runs under `id-tempo-api`.
+- `caj-tempo-migrate`, a manually triggered Container Apps Job. It runs the migrations image (ADR-0002) under `id-tempo-migrations`. T6 (PA-172) makes CI start it before each API rollout.
+
+Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/api.yml`:
+1. points the app at the new `sha-<short>` image, and the job too;
+2. checks that `/health` answers on the app's URL.
+
+Images are public GHCR packages, so no registry credentials are needed. A new GHCR package starts private, so make it public after its first push.

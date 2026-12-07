@@ -66,8 +66,13 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
             .Build();
 
         await migrations.StartAsync(TestContext.Current.CancellationToken);
+        var exitCode = await migrations.GetExitCodeAsync(TestContext.Current.CancellationToken);
 
-        return await migrations.GetExitCodeAsync(TestContext.Current.CancellationToken);
+        // Shown when a test fails, so CI says why the image did.
+        var (stdout, stderr) = await migrations.GetLogsAsync(ct: TestContext.Current.CancellationToken);
+        TestContext.Current.TestOutputHelper?.WriteLine($"Exit code {exitCode}\n{stdout}\n{stderr}");
+
+        return exitCode;
     }
 
     private async Task<string> CreateDatabaseAsync(string name, string? setup = null)

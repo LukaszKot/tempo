@@ -103,17 +103,32 @@ jobs:
       - name: Set image tag
         run: echo "TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
+      # ADR-0003: migrations run inside Azure, as the migration job, before
+      # the rollout. If they fail, this step fails and the old revision keeps
+      # serving.
+      - name: Run migrations
+        run: |
+          az containerapp job update -g "$RG" -n caj-tempo-migrate \
+            --image "ghcr.io/lukaszkot/tempo-migrations:$TAG" --output none
+          execution="$(az containerapp job start -g "$RG" -n caj-tempo-migrate --query name -o tsv)"
+          echo "Started $execution"
+          # The job's replica timeout is 30 minutes; allow 2 more to schedule.
+          for _ in $(seq 1 192); do
+            status="$(az containerapp job execution show -g "$RG" -n caj-tempo-migrate \
+              --job-execution-name "$execution" --query properties.status -o tsv)"
+            case "$status" in
+              Succeeded) echo "Migrations applied."; exit 0 ;;
+              Failed|Stopped|Degraded) echo "::error::Migration execution $execution ended as $status."; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Migration execution $execution didn't finish in 32 minutes."
+          exit 1
+
       - name: Deploy API
         run: |
           az containerapp update -g "$RG" -n ca-tempo-api \
             --image "ghcr.io/lukaszkot/tempo-api:$TAG" --output none
-
-      # Only points the job at the new image. T6 (PA-172) starts it before
-      # the API rollout.
-      - name: Update migration job
-        run: |
-          az containerapp job update -g "$RG" -n caj-tempo-migrate \
-            --image "ghcr.io/lukaszkot/tempo-migrations:$TAG" --output none
 
       # The first request after idle waits for a replica to start, so retry.
       - name: Check /health

@@ -8,6 +8,10 @@
 locals {
   # Apps and jobs must be in the environment's region (West Europe).
   container_apps_location = "westeurope"
+
+  # No password: each identity signs in with Entra (ADR-0003), picked by its
+  # client ID as User Id. Sensitive, because the server FQDN is.
+  sql_connection_string = "Server=tcp:${var.sql_server_fqdn},1433;Database=${var.sql_database_name};Authentication=Active Directory Managed Identity;Encrypt=True"
 }
 
 resource "azurerm_user_assigned_identity" "api" {
@@ -58,6 +62,11 @@ resource "azurerm_container_app" "api" {
       image  = "ghcr.io/lukaszkot/tempo-api:latest"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__Tempo"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.api.client_id}"
+      }
     }
   }
 
@@ -66,8 +75,8 @@ resource "azurerm_container_app" "api" {
   }
 }
 
-# Runs EF Core migrations. T6 (PA-172) makes CI start it before each API
-# rollout.
+# Runs EF Core migrations. CI starts it before each API rollout and rolls
+# out only if it succeeds (ADR-0003).
 resource "azurerm_container_app_job" "migrate" {
   name                         = "caj-tempo-migrate"
   resource_group_name          = data.azurerm_resource_group.app.name
@@ -90,6 +99,11 @@ resource "azurerm_container_app_job" "migrate" {
       image  = "ghcr.io/lukaszkot/tempo-migrations:latest"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__Tempo"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.migrations.client_id}"
+      }
     }
   }
 

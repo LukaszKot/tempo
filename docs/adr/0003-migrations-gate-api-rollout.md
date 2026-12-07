@@ -1,7 +1,7 @@
 # ADR-0003: Migrations run as a Container Apps job before each API rollout
 
 **Date**: 2026-12-07
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-172
 

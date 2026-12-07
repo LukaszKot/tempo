@@ -26,9 +26,11 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `AZURE_SUBSCRIPTION_ID` | Secret | `azure_subscription_id` |
 | `TFSTATE_STORAGE_ACCOUNT` | Secret | `tfstate_storage_account_name` |
 | `CONTAINER_APPS_ENVIRONMENT_ID` | Secret | `container_apps_environment_id` (platform `infra/main`, not bootstrap) |
+| `SQL_SERVER_FQDN` | Secret | `sql_server_fqdn` (platform `infra/main`) |
 | `TFSTATE_RESOURCE_GROUP` | Variable | `tfstate_resource_group_name` |
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["tempo"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["tempo"].tfstate_container_name` |
+| `SQL_DATABASE_NAME` | Variable | `tempo_database_name` (platform `infra/main`) |
 
 The workflow sets the state key, `main.tfstate`.
 
@@ -53,10 +55,15 @@ az identity show -g rg-tempo -n id-tempo-migrations --query clientId -o tsv
 `container_apps.tf` puts two things into platform's shared environment, in West Europe:
 
 - `ca-tempo-api`, the API container app. It scales to zero and runs under `id-tempo-api`.
-- `caj-tempo-migrate`, a manually triggered Container Apps Job. It runs the migrations image (ADR-0002) under `id-tempo-migrations`. T6 (PA-172) makes CI start it before each API rollout.
+- `caj-tempo-migrate`, a manually triggered Container Apps Job. It runs the migrations image (ADR-0002) under `id-tempo-migrations`.
+
+Both get `ConnectionStrings__Tempo`, which points at `sqldb-tempo` on platform's shared SQL server. It uses `Authentication=Active Directory Managed Identity`, and `User Id` is the client ID of that resource's own identity. There's no SQL password. `platform` creates both database users (PA-278) and gives `id-tempo-migrations` `db_owner`. The first migration adds `id-tempo-api` to `db_datareader` and `db_datawriter` (ADR-0003).
 
 Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/api.yml`:
-1. points the app at the new `sha-<short>` image, and the job too;
-2. checks that `/health` answers on the app's URL.
+1. points the job at the new `sha-<short>` migrations image, starts it and waits for the execution to succeed. If it fails, the deploy stops and the old API revision keeps serving (ADR-0003). The job's output is in its execution logs, not in CI;
+2. points the app at the new `sha-<short>` image;
+3. checks that `/health` answers on the app's URL.
+
+The first merge that changes both `infra/main` and the API can deploy before the Terraform apply has finished. If the migration step fails for that reason, re-run `deploy` once the apply is done.
 
 Images are public GHCR packages, so no registry credentials are needed. A new GHCR package starts private, so make it public after its first push.

@@ -1,0 +1,237 @@
+{
+  "description": "Cycle lengths at the edges of the 1 to 10 range.",
+  "cases": [
+    {
+      "name": "cycle length 1: a Session ending moves to the Long Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:25:00Z"
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "cycle length 1: the Long Break ending returns to Session 1",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1800,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:30:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "cycle length 1: skip a Session",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "skip",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "cycle length 1: next from a Session",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "next",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "cycle length 1: previous from the Long Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "previous",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "cycle length 1: catching up through a whole cycle",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T10:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1200,
+        "willCompleteAt": "2026-01-01T10:20:00Z"
+      }
+    },
+    {
+      "name": "cycle length 10: Session 9 ending moves to a Short Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 10,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 9,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:25:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 9,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "cycle length 10: Session 10 ending moves to the Long Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 10,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 10,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:25:00Z"
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 10,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      }
+    }
+  ]
+}

@@ -36,6 +36,7 @@ After Session n comes a Long Break if n = N, otherwise a Short Break. After a Sh
 | Restart cycle | Session 1, Pending, full duration. |
 
 - **Catch-up:** when time is up for a phase and the next phase auto-starts, that phase starts at the previous phase's `willCompleteAt`, not at the moment the client notices. This repeats through every expired phase, so a device that slept through several phases shows exactly what it would have shown awake. It stops at the first phase that is left Pending or hasn't expired yet.
+- **Actions happen at a time:** every action first applies the phase ends up to its time, then acts. A Stop that arrives after a Session has ended applies to the break that followed it.
 - **No-ops:** Start while Running, and Stop while Pending or Paused, return the status unchanged. A duplicate Shortcuts action or sync message is then harmless.
 
 Out of scope here, each with its own ticket: title, tag, presets, threads, interruptions, progressive cycle and editing the current phase's duration.

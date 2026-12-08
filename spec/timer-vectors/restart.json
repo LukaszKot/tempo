@@ -1,0 +1,150 @@
+{
+  "description": "Restart cycle goes back to a pending Session 1.",
+  "cases": [
+    {
+      "name": "restart a running Session",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 3,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "restart",
+        "at": "2026-01-01T09:10:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "restart from a paused Long Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "paused",
+        "cycleProgress": 4,
+        "remainingSeconds": 900,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "restart",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "restart from a pending Short Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "restart",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "restart at a pending Session 1 changes nothing",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "restart",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "restart never auto-starts",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "restart",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    }
+  ]
+}

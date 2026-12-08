@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "api/**"
+      - "spec/**"
       - ".github/workflows/api.yml"
   push:
     branches: [main]
     paths:
       - "api/**"
+      - "spec/**"
       - ".github/workflows/api.yml"
 
 permissions:

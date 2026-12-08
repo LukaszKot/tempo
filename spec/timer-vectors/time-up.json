@@ -1,0 +1,295 @@
+{
+  "description": "Ticks and phase ends with auto-start off.",
+  "cases": [
+    {
+      "name": "tick reports the remaining time",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:20:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      }
+    },
+    {
+      "name": "tick rounds the remaining time up",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:24:59.001Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      }
+    },
+    {
+      "name": "a Session ending moves to a pending Short Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:25:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "Session N ending moves to a pending Long Break",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 4,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:25:00Z"
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 4,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a Short Break ending moves to the next pending Session",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "running",
+        "cycleProgress": 2,
+        "remainingSeconds": 300,
+        "willCompleteAt": "2026-01-01T09:05:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:05:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 3,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a Long Break ending starts a new cycle",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "running",
+        "cycleProgress": 4,
+        "remainingSeconds": 1800,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:30:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "noticing the end much later still leaves the next phase pending",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 3,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T14:00:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 3,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "tick doesn't change a paused timer",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 900,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T12:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 900,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "tick doesn't change a pending timer",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T12:00:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "custom durations set the next phase's length",
+      "settings": {
+        "sessionMinutes": 50,
+        "shortBreakMinutes": 10,
+        "longBreakMinutes": 15,
+        "cycleLength": 2,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 3000,
+        "willCompleteAt": "2026-01-01T09:50:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:50:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      }
+    }
+  ]
+}

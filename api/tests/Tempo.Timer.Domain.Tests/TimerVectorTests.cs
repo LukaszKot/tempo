@@ -35,7 +35,7 @@ public class TimerVectorTests
             "skip" => given.Skip(settings, when.At),
             "next" => given.Next(settings, when.At),
             "previous" => given.Previous(settings, when.At),
-            "restart" => given.RestartCycle(settings, when.At),
+            "restart" => TimerStatus.RestartCycle(settings),
             "tick" => given.AdvanceTo(settings, when.At),
             _ => throw new InvalidOperationException($"Unknown action '{when.Action}'."),
         };

@@ -43,7 +43,31 @@ public sealed record TimerSettings
         int longBreakMinutes,
         int cycleLength,
         bool autoStartBreaks,
-        bool autoStartSessions) => throw new NotImplementedException();
+        bool autoStartSessions)
+    {
+        if (!IsValidDuration(sessionMinutes))
+        {
+            return TimerErrors.SessionMinutesOutOfRange;
+        }
+
+        if (!IsValidDuration(shortBreakMinutes))
+        {
+            return TimerErrors.ShortBreakMinutesOutOfRange;
+        }
+
+        if (!IsValidDuration(longBreakMinutes))
+        {
+            return TimerErrors.LongBreakMinutesOutOfRange;
+        }
+
+        if (cycleLength is < MinCycleLength or > MaxCycleLength)
+        {
+            return TimerErrors.CycleLengthOutOfRange;
+        }
+
+        return new TimerSettings(
+            sessionMinutes, shortBreakMinutes, longBreakMinutes, cycleLength, autoStartBreaks, autoStartSessions);
+    }
 
     public int DurationSeconds(TimerPhase phase) => 60 * phase switch
     {
@@ -53,4 +77,6 @@ public sealed record TimerSettings
     };
 
     public bool AutoStarts(TimerPhase phase) => phase == TimerPhase.Session ? AutoStartSessions : AutoStartBreaks;
+
+    private static bool IsValidDuration(int minutes) => minutes is >= MinMinutes and <= MaxMinutes;
 }

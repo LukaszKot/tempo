@@ -33,7 +33,25 @@ public sealed record TimerStatus
         TimerState state,
         int cycleProgress,
         int remainingSeconds,
-        DateTimeOffset? willCompleteAt) => throw new NotImplementedException();
+        DateTimeOffset? willCompleteAt)
+    {
+        if (cycleProgress < 1)
+        {
+            return TimerErrors.CycleProgressOutOfRange;
+        }
+
+        if (remainingSeconds < 1)
+        {
+            return TimerErrors.RemainingSecondsOutOfRange;
+        }
+
+        if ((state == TimerState.Running) != willCompleteAt.HasValue)
+        {
+            return TimerErrors.WillCompleteAtMismatch;
+        }
+
+        return new TimerStatus(phase, state, cycleProgress, remainingSeconds, willCompleteAt);
+    }
 
     internal static TimerStatus Pending(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
         new(phase, TimerState.Pending, cycleProgress, remainingSeconds, null);

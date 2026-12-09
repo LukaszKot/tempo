@@ -20,7 +20,9 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
         new(id, settings, TimerStatus.Pending(TimerPhase.Session, 1, settings.DurationSeconds(TimerPhase.Session)));
 
     public static Result<LiveTimer> Restore(AccountId id, TimerSettings settings, TimerStatus status) =>
-        throw new NotImplementedException();
+        status.CycleProgress > settings.CycleLength
+            ? TimerErrors.CycleProgressBeyondCycleLength
+            : new LiveTimer(id, settings, status);
 
     public void Start(DateTimeOffset now)
     {

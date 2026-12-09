@@ -17,7 +17,7 @@ The spec (`docs/design-spec.md`, Interaction rules and its timer diagram) settle
 
 The model uses the building blocks of ADR-0005.
 
-| Element | Kind | Holds | Invariants (enforced on creation) |
+| Element | Kind | Holds | Invariants (enforced on creation; a violation is a failed Result, ADR-0006) |
 | --- | --- | --- | --- |
 | `LiveTimer` | **Aggregate root**, identity `AccountId` (one per account) | The `TimerSettings` it runs with and the current `TimerStatus` | `cycleProgress` ≤ the settings' cycle length |
 | `TimerStatus` | **Value object** | `phase` (`session`, `shortBreak`, `longBreak`), `state` (`pending`, `running`, `paused`), `cycleProgress`, `remainingSeconds`, `willCompleteAt` | `willCompleteAt` is set if and only if the state is Running; `cycleProgress` ≥ 1; `remainingSeconds` ≥ 1 |
@@ -26,7 +26,7 @@ The model uses the building blocks of ADR-0005.
 
 - The aggregate is called `LiveTimer`, not `Timer`, because `Timer` would collide with the `Tempo.Timer` namespace and `System.Threading.Timer`.
 - **Settings:** `LiveTimer` holds its own copy of the *effective* settings, meaning after any tag preset, so it can check every invariant on its own. Changing them is a later ticket's command (presets, Settings).
-- **Commands** go only through the aggregate root: `Start`, `Stop`, `Skip`, `Next`, `Previous`, `RestartCycle` and `AdvanceTo` (observe the timer at a moment). `LiveTimer.Create` starts a new account's timer at a pending Session 1. `LiveTimer.Restore` rebuilds one from storage or from a vector, checking the invariants.
+- **Commands** go only through the aggregate root: `Start`, `Stop`, `Skip`, `Next`, `Previous`, `RestartCycle` and `AdvanceTo` (observe the timer at a moment). `LiveTimer.Create` starts a new account's timer at a pending Session 1. `LiveTimer.Restore` rebuilds one from storage or from a vector and returns a failed Result if the invariants are broken. Commands never fail (ADR-0006).
 
 Domain events (the "time" is when the event happened in the domain):
 

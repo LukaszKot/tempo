@@ -5,7 +5,6 @@ using Tempo.SharedKernel;
 
 namespace Tempo.Timer.Domain.Tests;
 
-// Runs the shared vectors in spec/timer-vectors (format: its README.md) through the LiveTimer aggregate.
 public class TimerVectorTests
 {
     private static readonly AccountId Account = new(Guid.Parse("7c9e6679-7425-40de-944b-e07fc1f90ae7"));

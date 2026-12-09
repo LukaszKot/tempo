@@ -1,6 +1,5 @@
 namespace Tempo.Timer.Domain;
 
-// The live timer's state (TimerStatus in the spec), a value object. Invariants: ADR-0004.
 public sealed record TimerStatus
 {
     private TimerStatus(

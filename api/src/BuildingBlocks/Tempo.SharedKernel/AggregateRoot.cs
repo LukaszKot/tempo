@@ -1,7 +1,5 @@
 namespace Tempo.SharedKernel;
 
-// The only entry point to an aggregate. Commands raise domain events, which the Application layer
-// reads from DomainEvents and hands on (ADR-0005).
 public abstract class AggregateRoot<TId> : Entity<TId>
     where TId : notnull
 {

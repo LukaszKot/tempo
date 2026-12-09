@@ -2,8 +2,6 @@ using Tempo.SharedKernel;
 
 namespace Tempo.Timer.Domain;
 
-// The live timer of one account: the aggregate root for every timer command (ADR-0004).
-// Every command first applies the phase ends up to `now`, then acts.
 public sealed class LiveTimer : AggregateRoot<AccountId>
 {
     private LiveTimer(AccountId id, TimerSettings settings, TimerStatus status)
@@ -15,7 +13,6 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
         Status = status;
     }
 
-    // The effective settings, after any tag preset.
     public TimerSettings Settings { get; }
 
     public TimerStatus Status { get; private set; }
@@ -76,8 +73,6 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
 
     public void RestartCycle() => Status = PendingStatus(TimerPhase.Session, 1);
 
-    // Ends every phase whose time is up by `now`. An auto-started phase starts when the previous one
-    // ended, not when this runs, so the timer stays on wall-clock time after sleep.
     public void AdvanceTo(DateTimeOffset now)
     {
         while (Status is { State: TimerState.Running, WillCompleteAt: { } end } && end <= now)

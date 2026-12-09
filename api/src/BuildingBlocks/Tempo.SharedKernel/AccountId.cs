@@ -1,6 +1,5 @@
 namespace Tempo.SharedKernel;
 
-// The signed-in account: its Entra External ID object id (ADR-0001, ADR-0005).
 public sealed record AccountId
 {
     public AccountId(Guid value)

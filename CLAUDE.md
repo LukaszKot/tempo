@@ -86,3 +86,10 @@ Everything above is copied verbatim from `platform`'s `CLAUDE.md` (see `platform
 - **Branches**: `task/PA-<n>-<slug>`, `feature/PA-<n>-<slug>` or `fix/PA-<n>-<slug>`.
 - **Design spec**: `docs/design-spec.md` is the source of truth for what Tempo does. It's exported from the Tempo design spec Claude Doc (https://claude.ai/artifact/MDx72A9d9dSvfm5hi4cEkT); re-export it in a PR whenever the doc changes.
 - **Visibility**: this repo is **public**. Statements above that describe `platform` (e.g. "This repo is private" in § C4 diagrams) apply to `platform`, not here. Never commit secret values, tenant-internal config beyond public identifiers, or personal data.
+- **Tactical DDD**: always apply it to domain work. Before writing domain code, the plan or ADR identifies:
+  - the aggregates and their roots, with their identity;
+  - the entities and value objects;
+  - the invariants, each enforced on creation so invalid states can't be constructed;
+  - the domain events other modules react to.
+
+  Pure rule logic may live in value objects or domain services, but commands go through the aggregate root. Adding base types to `Tempo.SharedKernel` (`Entity`, `AggregateRoot`, domain events) sets the pattern for every module, so it needs an ADR.

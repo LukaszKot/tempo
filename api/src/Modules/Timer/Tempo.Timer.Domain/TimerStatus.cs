@@ -10,6 +10,13 @@ public sealed record TimerStatus
         int remainingSeconds,
         DateTimeOffset? willCompleteAt)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(cycleProgress, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(remainingSeconds, 1);
+        if ((state == TimerState.Running) != willCompleteAt.HasValue)
+        {
+            throw new ArgumentException("willCompleteAt is set if and only if the timer is running.", nameof(willCompleteAt));
+        }
+
         Phase = phase;
         State = state;
         CycleProgress = cycleProgress;

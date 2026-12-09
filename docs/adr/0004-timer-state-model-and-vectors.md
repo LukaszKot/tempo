@@ -1,4 +1,4 @@
-# ADR-0004: Timer state model and the timer test-vector format
+# ADR-0004: Timer domain model and the timer test-vector format
 
 **Date**: 2026-12-08
 **Status**: proposed
@@ -13,9 +13,32 @@ The spec (`docs/design-spec.md`, Interaction rules and its timer diagram) settle
 
 ## Decision
 
-### State
+### Domain model
 
-The timer status is `phase` (`session`, `shortBreak`, `longBreak`), `state` (`pending`, `running`, `paused`), `cycleProgress`, `remainingSeconds` and `willCompleteAt` (set only while running). The settings it depends on are the three durations in minutes (1 to 90), `cycleLength` (1 to 10), `autoStartBreaks` and `autoStartSessions`.
+The model uses the building blocks of ADR-0005.
+
+| Element | Kind | Holds | Invariants (enforced on creation) |
+| --- | --- | --- | --- |
+| `LiveTimer` | **Aggregate root**, identity `AccountId` (one per account) | The `TimerSettings` it runs with and the current `TimerStatus` | `cycleProgress` ≤ the settings' cycle length |
+| `TimerStatus` | **Value object** | `phase` (`session`, `shortBreak`, `longBreak`), `state` (`pending`, `running`, `paused`), `cycleProgress`, `remainingSeconds`, `willCompleteAt` | `willCompleteAt` is set if and only if the state is Running; `cycleProgress` ≥ 1; `remainingSeconds` ≥ 1 |
+| `TimerSettings` | **Value object** | The three durations in minutes, `cycleLength`, `autoStartBreaks`, `autoStartSessions` | Durations 1 to 90; cycle length 1 to 10 |
+| `PhaseCycle` | **Domain service** (pure, internal) | — | The phase order below |
+
+- The aggregate is called `LiveTimer`, not `Timer`, because `Timer` would collide with the `Tempo.Timer` namespace and `System.Threading.Timer`.
+- **Settings:** `LiveTimer` holds its own copy of the *effective* settings, meaning after any tag preset, so it can check every invariant on its own. Changing them is a later ticket's command (presets, Settings).
+- **Commands** go only through the aggregate root: `Start`, `Stop`, `Skip`, `Next`, `Previous`, `RestartCycle` and `AdvanceTo` (observe the timer at a moment). `LiveTimer.Create` starts a new account's timer at a pending Session 1. `LiveTimer.Restore` rebuilds one from storage or from a vector, checking the invariants.
+
+Domain events (the "time" is when the event happened in the domain):
+
+| Event | Raised when | Consumer |
+| --- | --- | --- |
+| `PhaseCompleted(accountId, phase, cycleProgress, occurredAt)` | A phase's time is up. During catch-up, one event per phase, at that phase's `willCompleteAt` | Phase-end notifications and sounds; Sessions (a completed Session) |
+| `PhaseSkipped(accountId, phase, cycleProgress, occurredAt)` | Skip | Sessions (a skipped Session is incomplete) |
+| `CycleCompleted(accountId, occurredAt)` | A Long Break ends, is skipped, or is left with Next. Restart doesn't count. | Progressive cycle |
+
+Next on a Session or a Short Break, Previous, Restart, Start and Stop raise no events here. The tickets that need them (Sessions: interruptions and focused time; Timer Sync) add their own. Events are .NET-side only: the vectors cover the resulting status, not the events.
+
+### State
 
 - **`cycleProgress`** is the current Session number n, from 1 to N, where N is the cycle length. A break carries the n of the Session before it, so a Long Break always has n = N.
 - **Time** is whole seconds. While running, `willCompleteAt` is the truth, and the remaining time at a moment `now` is `willCompleteAt − now`, rounded up.
@@ -31,7 +54,7 @@ After Session n comes a Long Break if n = N, otherwise a Short Break. After a Sh
 | Start | Pending or Paused → Running, with `willCompleteAt = now + remaining`. |
 | Stop | Running → Paused, keeping the remaining time. |
 | Time up | The next phase starts Running if its auto-start toggle is on (`autoStartBreaks` for breaks, `autoStartSessions` for Sessions); otherwise it waits Pending at full duration. |
-| Skip | From any state, moves to the next phase as if time were up. A skipped Session still counts toward the cycle; marking it incomplete in stats belongs to the Sessions module. |
+| Skip | From any state, moves to the next phase as if time were up. A skipped Session still counts toward the cycle; the Sessions module marks it incomplete from `PhaseSkipped`. |
 | Next / Previous | From any state, moves one phase along the cycle and leaves it Pending at full duration. Previous at Session 1 stays on Session 1. |
 | Restart cycle | Session 1, Pending, full duration. |
 

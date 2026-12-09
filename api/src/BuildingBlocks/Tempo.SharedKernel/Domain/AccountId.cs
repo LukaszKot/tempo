@@ -1,4 +1,4 @@
-namespace Tempo.SharedKernel;
+namespace Tempo.SharedKernel.Domain;
 
 public sealed record AccountId
 {

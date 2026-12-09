@@ -1,4 +1,4 @@
-namespace Tempo.SharedKernel;
+namespace Tempo.SharedKernel.Domain;
 
 public abstract class Entity<TId> : IEquatable<Entity<TId>>
     where TId : notnull

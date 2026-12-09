@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using Tempo.SharedKernel;
+using Tempo.SharedKernel.Domain;
 
 namespace Tempo.Timer.Domain.Tests;
 

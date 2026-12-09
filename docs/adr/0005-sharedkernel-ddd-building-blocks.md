@@ -11,7 +11,7 @@
 
 ## Decision
 
-`Tempo.SharedKernel` (namespace `Tempo.SharedKernel`) provides:
+`Tempo.SharedKernel` provides them in its `Domain` folder (namespace `Tempo.SharedKernel.Domain`), the foundation classes of every module's Domain layer:
 
 - **`Entity<TId>`**: an object with identity. Two entities are equal when they have the same type and the same `Id`.
 - **`AggregateRoot<TId>`**: an entity that is the only entry point to its aggregate. It collects the domain events raised by its commands in `DomainEvents`. Each command checks the aggregate's invariants before the aggregate changes.

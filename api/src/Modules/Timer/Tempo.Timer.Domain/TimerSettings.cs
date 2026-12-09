@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using Tempo.SharedKernel.Results;
 
 namespace Tempo.Timer.Domain;
 
@@ -9,7 +9,7 @@ public sealed record TimerSettings
     public const int MinCycleLength = 1;
     public const int MaxCycleLength = 10;
 
-    public TimerSettings(
+    private TimerSettings(
         int sessionMinutes,
         int shortBreakMinutes,
         int longBreakMinutes,
@@ -17,10 +17,10 @@ public sealed record TimerSettings
         bool autoStartBreaks,
         bool autoStartSessions)
     {
-        SessionMinutes = InRange(sessionMinutes, MinMinutes, MaxMinutes);
-        ShortBreakMinutes = InRange(shortBreakMinutes, MinMinutes, MaxMinutes);
-        LongBreakMinutes = InRange(longBreakMinutes, MinMinutes, MaxMinutes);
-        CycleLength = InRange(cycleLength, MinCycleLength, MaxCycleLength);
+        SessionMinutes = sessionMinutes;
+        ShortBreakMinutes = shortBreakMinutes;
+        LongBreakMinutes = longBreakMinutes;
+        CycleLength = cycleLength;
         AutoStartBreaks = autoStartBreaks;
         AutoStartSessions = autoStartSessions;
     }
@@ -37,6 +37,14 @@ public sealed record TimerSettings
 
     public bool AutoStartSessions { get; }
 
+    public static Result<TimerSettings> Create(
+        int sessionMinutes,
+        int shortBreakMinutes,
+        int longBreakMinutes,
+        int cycleLength,
+        bool autoStartBreaks,
+        bool autoStartSessions) => throw new NotImplementedException();
+
     public int DurationSeconds(TimerPhase phase) => 60 * phase switch
     {
         TimerPhase.Session => SessionMinutes,
@@ -45,11 +53,4 @@ public sealed record TimerSettings
     };
 
     public bool AutoStarts(TimerPhase phase) => phase == TimerPhase.Session ? AutoStartSessions : AutoStartBreaks;
-
-    private static int InRange(int value, int min, int max, [CallerArgumentExpression(nameof(value))] string? name = null)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(value, min, name);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, max, name);
-        return value;
-    }
 }

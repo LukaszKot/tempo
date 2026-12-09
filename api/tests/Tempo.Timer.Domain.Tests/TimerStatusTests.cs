@@ -2,32 +2,36 @@ namespace Tempo.Timer.Domain.Tests;
 
 public class TimerStatusTests
 {
-    private static readonly DateTimeOffset At = new(2026, 1, 1, 9, 25, 0, TimeSpan.Zero);
-
-    [Fact]
-    public void Running_needs_willCompleteAt() =>
-        Assert.Throws<ArgumentException>(() =>
-            TimerStatus.Create(TimerPhase.Session, TimerState.Running, 1, 1500, null));
+    private static readonly DateTimeOffset At = Given.Nine.AddMinutes(25);
 
     [Theory]
-    [InlineData(TimerState.Pending)]
-    [InlineData(TimerState.Paused)]
-    public void Only_Running_has_willCompleteAt(TimerState state) =>
-        Assert.Throws<ArgumentException>(() =>
-            TimerStatus.Create(TimerPhase.Session, state, 1, 1500, At));
+    [InlineData(TimerState.Running, false, "timer.status.willCompleteAt")]
+    [InlineData(TimerState.Pending, true, "timer.status.willCompleteAt")]
+    [InlineData(TimerState.Paused, true, "timer.status.willCompleteAt")]
+    public void WillCompleteAt_is_set_only_while_running(TimerState state, bool withWillCompleteAt, string code)
+    {
+        var result = TimerStatus.Create(TimerPhase.Session, state, 1, 1500, withWillCompleteAt ? At : null);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(code, result.Error.Code);
+    }
 
     [Fact]
     public void CycleProgress_starts_at_1() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => TimerStatus.Pending(TimerPhase.Session, 0, 1500));
+        Assert.Equal(
+            "timer.status.cycleProgress",
+            TimerStatus.Create(TimerPhase.Session, TimerState.Pending, 0, 1500, null).Error.Code);
 
     [Fact]
     public void RemainingSeconds_is_at_least_1() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => TimerStatus.Paused(TimerPhase.Session, 1, 0));
+        Assert.Equal(
+            "timer.status.remainingSeconds",
+            TimerStatus.Create(TimerPhase.Session, TimerState.Paused, 1, 0, null).Error.Code);
 
     [Fact]
-    public void Valid_statuses_keep_their_values()
+    public void A_valid_status_keeps_its_values()
     {
-        var running = TimerStatus.Running(TimerPhase.LongBreak, 4, 1800, At);
+        var running = TimerStatus.Create(TimerPhase.LongBreak, TimerState.Running, 4, 1800, At).Value;
 
         Assert.Equal(
             (TimerPhase.LongBreak, TimerState.Running, 4, 1800, (DateTimeOffset?)At),

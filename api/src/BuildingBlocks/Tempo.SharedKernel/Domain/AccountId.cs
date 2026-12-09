@@ -1,18 +1,14 @@
+using Tempo.SharedKernel.Results;
+
 namespace Tempo.SharedKernel.Domain;
 
 public sealed record AccountId
 {
-    public AccountId(Guid value)
-    {
-        if (value == Guid.Empty)
-        {
-            throw new ArgumentException("An account id can't be empty.", nameof(value));
-        }
-
-        Value = value;
-    }
+    private AccountId(Guid value) => Value = value;
 
     public Guid Value { get; }
+
+    public static Result<AccountId> Create(Guid value) => throw new NotImplementedException();
 
     public override string ToString() => Value.ToString();
 }

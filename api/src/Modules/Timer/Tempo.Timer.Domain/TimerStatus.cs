@@ -1,3 +1,5 @@
+using Tempo.SharedKernel.Results;
+
 namespace Tempo.Timer.Domain;
 
 public sealed record TimerStatus
@@ -9,13 +11,6 @@ public sealed record TimerStatus
         int remainingSeconds,
         DateTimeOffset? willCompleteAt)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(cycleProgress, 1);
-        ArgumentOutOfRangeException.ThrowIfLessThan(remainingSeconds, 1);
-        if ((state == TimerState.Running) != willCompleteAt.HasValue)
-        {
-            throw new ArgumentException("willCompleteAt is set if and only if the timer is running.", nameof(willCompleteAt));
-        }
-
         Phase = phase;
         State = state;
         CycleProgress = cycleProgress;
@@ -33,20 +28,19 @@ public sealed record TimerStatus
 
     public DateTimeOffset? WillCompleteAt { get; }
 
-    public static TimerStatus Create(
+    public static Result<TimerStatus> Create(
         TimerPhase phase,
         TimerState state,
         int cycleProgress,
         int remainingSeconds,
-        DateTimeOffset? willCompleteAt) =>
-        new(phase, state, cycleProgress, remainingSeconds, willCompleteAt);
+        DateTimeOffset? willCompleteAt) => throw new NotImplementedException();
 
-    public static TimerStatus Pending(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
-        Create(phase, TimerState.Pending, cycleProgress, remainingSeconds, null);
+    internal static TimerStatus Pending(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
+        new(phase, TimerState.Pending, cycleProgress, remainingSeconds, null);
 
-    public static TimerStatus Paused(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
-        Create(phase, TimerState.Paused, cycleProgress, remainingSeconds, null);
+    internal static TimerStatus Paused(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
+        new(phase, TimerState.Paused, cycleProgress, remainingSeconds, null);
 
-    public static TimerStatus Running(TimerPhase phase, int cycleProgress, int remainingSeconds, DateTimeOffset willCompleteAt) =>
-        Create(phase, TimerState.Running, cycleProgress, remainingSeconds, willCompleteAt);
+    internal static TimerStatus Running(TimerPhase phase, int cycleProgress, int remainingSeconds, DateTimeOffset willCompleteAt) =>
+        new(phase, TimerState.Running, cycleProgress, remainingSeconds, willCompleteAt);
 }

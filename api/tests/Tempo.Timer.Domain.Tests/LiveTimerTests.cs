@@ -4,22 +4,26 @@ namespace Tempo.Timer.Domain.Tests;
 
 public class LiveTimerTests
 {
-    private static readonly AccountId Account = new(Guid.NewGuid());
-    private static readonly DateTimeOffset Nine = new(2026, 1, 1, 9, 0, 0, TimeSpan.Zero);
+    private static readonly AccountId Account = Given.Account();
+    private static readonly DateTimeOffset Nine = Given.Nine;
 
-    private static TimerSettings Settings(bool autoStart = false) => new(25, 5, 30, 4, autoStart, autoStart);
+    private static TimerSettings Settings(bool autoStart = false) => Given.Settings(autoStart: autoStart);
 
     private static LiveTimer RunningSession(int cycleProgress = 1, bool autoStart = false) =>
-        LiveTimer.Restore(
-            Account, Settings(autoStart), TimerStatus.Running(TimerPhase.Session, cycleProgress, 1500, Nine.AddMinutes(25)));
+        Given.Timer(
+            Account, Settings(autoStart), Given.Running(TimerPhase.Session, cycleProgress, 1500, Nine.AddMinutes(25)));
 
     [Fact]
     public void A_new_timer_has_no_events() => Assert.Empty(LiveTimer.Create(Account, Settings()).DomainEvents);
 
     [Fact]
-    public void Restore_rejects_cycleProgress_beyond_the_cycle_length() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            LiveTimer.Restore(Account, Settings(), TimerStatus.Pending(TimerPhase.Session, 5, 1500)));
+    public void Restore_fails_when_cycleProgress_exceeds_the_cycle_length()
+    {
+        var result = LiveTimer.Restore(Account, Settings(), Given.Pending(TimerPhase.Session, 5, 1500));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("timer.cycleProgressBeyondCycleLength", result.Error.Code);
+    }
 
     [Fact]
     public void Time_up_raises_PhaseCompleted_when_the_phase_ended()
@@ -49,8 +53,8 @@ public class LiveTimerTests
     [Fact]
     public void A_Long_Break_ending_completes_the_cycle()
     {
-        var timer = LiveTimer.Restore(
-            Account, Settings(), TimerStatus.Running(TimerPhase.LongBreak, 4, 1800, Nine.AddMinutes(30)));
+        var timer = Given.Timer(
+            Account, Settings(), Given.Running(TimerPhase.LongBreak, 4, 1800, Nine.AddMinutes(30)));
 
         timer.AdvanceTo(Nine.AddMinutes(30));
 
@@ -90,7 +94,7 @@ public class LiveTimerTests
     [Fact]
     public void Skipping_a_Long_Break_completes_the_cycle()
     {
-        var timer = LiveTimer.Restore(Account, Settings(), TimerStatus.Pending(TimerPhase.LongBreak, 4, 1800));
+        var timer = Given.Timer(Account, Settings(), Given.Pending(TimerPhase.LongBreak, 4, 1800));
 
         timer.Skip(Nine);
 
@@ -102,7 +106,7 @@ public class LiveTimerTests
     [Fact]
     public void Next_on_a_Long_Break_completes_the_cycle()
     {
-        var timer = LiveTimer.Restore(Account, Settings(), TimerStatus.Paused(TimerPhase.LongBreak, 4, 600));
+        var timer = Given.Timer(Account, Settings(), Given.Paused(TimerPhase.LongBreak, 4, 600));
 
         timer.Next(Nine);
 
@@ -138,13 +142,10 @@ public class LiveTimerTests
     public void Timers_are_equal_by_account()
     {
         var first = LiveTimer.Create(Account, Settings());
-        var sameAccount = LiveTimer.Restore(Account, Settings(), TimerStatus.Pending(TimerPhase.LongBreak, 4, 1800));
-        var otherAccount = LiveTimer.Create(new AccountId(Guid.NewGuid()), Settings());
+        var sameAccount = Given.Timer(Account, Settings(), Given.Pending(TimerPhase.LongBreak, 4, 1800));
+        var otherAccount = LiveTimer.Create(Given.Account(), Settings());
 
         Assert.Equal(first, sameAccount);
         Assert.NotEqual(first, otherAccount);
     }
-
-    [Fact]
-    public void An_account_id_cant_be_empty() => Assert.Throws<ArgumentException>(() => new AccountId(Guid.Empty));
 }

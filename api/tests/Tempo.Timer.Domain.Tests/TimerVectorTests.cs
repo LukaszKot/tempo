@@ -1,14 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using Tempo.SharedKernel.Domain;
-
 namespace Tempo.Timer.Domain.Tests;
 
 public class TimerVectorTests
 {
-    private static readonly AccountId Account = new(Guid.Parse("7c9e6679-7425-40de-944b-e07fc1f90ae7"));
-
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
@@ -30,7 +26,7 @@ public class TimerVectorTests
     public void Timer_follows_the_vector(string id)
     {
         var (_, settings, given, when, then) = Vectors[id];
-        var timer = LiveTimer.Restore(Account, settings, given.ToStatus());
+        var timer = Given.Timer(Given.Account(), settings.ToSettings(), given.ToStatus());
 
         Action<LiveTimer> action = when.Action switch
         {
@@ -52,10 +48,23 @@ public class TimerVectorTests
 
     private sealed record TimerVector(
         string Name,
-        TimerSettings Settings,
+        SettingsJson Settings,
         StatusJson Given,
         TimerAction When,
         StatusJson Then);
+
+    private sealed record SettingsJson(
+        int SessionMinutes,
+        int ShortBreakMinutes,
+        int LongBreakMinutes,
+        int CycleLength,
+        bool AutoStartBreaks,
+        bool AutoStartSessions)
+    {
+        public TimerSettings ToSettings() =>
+            TimerSettings.Create(
+                SessionMinutes, ShortBreakMinutes, LongBreakMinutes, CycleLength, AutoStartBreaks, AutoStartSessions).Value;
+    }
 
     private sealed record StatusJson(
         TimerPhase Phase,
@@ -65,7 +74,7 @@ public class TimerVectorTests
         DateTimeOffset? WillCompleteAt)
     {
         public TimerStatus ToStatus() =>
-            TimerStatus.Create(Phase, State, CycleProgress, RemainingSeconds, WillCompleteAt);
+            TimerStatus.Create(Phase, State, CycleProgress, RemainingSeconds, WillCompleteAt).Value;
     }
 
     private sealed record TimerAction(string Action, DateTimeOffset At);

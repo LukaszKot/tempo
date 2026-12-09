@@ -1,4 +1,5 @@
 using Tempo.SharedKernel.Domain;
+using Tempo.SharedKernel.Results;
 
 namespace Tempo.Timer.Domain;
 
@@ -7,8 +8,6 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
     private LiveTimer(AccountId id, TimerSettings settings, TimerStatus status)
         : base(id)
     {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(status.CycleProgress, settings.CycleLength, nameof(status));
-
         Settings = settings;
         Status = status;
     }
@@ -20,8 +19,8 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
     public static LiveTimer Create(AccountId id, TimerSettings settings) =>
         new(id, settings, TimerStatus.Pending(TimerPhase.Session, 1, settings.DurationSeconds(TimerPhase.Session)));
 
-    public static LiveTimer Restore(AccountId id, TimerSettings settings, TimerStatus status) =>
-        new(id, settings, status);
+    public static Result<LiveTimer> Restore(AccountId id, TimerSettings settings, TimerStatus status) =>
+        throw new NotImplementedException();
 
     public void Start(DateTimeOffset now)
     {

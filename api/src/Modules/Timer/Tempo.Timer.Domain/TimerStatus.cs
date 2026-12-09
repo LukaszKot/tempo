@@ -1,87 +1,46 @@
 namespace Tempo.Timer.Domain;
 
-// The live timer (TimerStatus in the spec). Rules: ADR-0004.
-// Every action first applies the phase ends up to `now`, then acts.
-public sealed record TimerStatus(
-    TimerPhase Phase,
-    TimerState State,
-    int CycleProgress,
-    int RemainingSeconds,
-    DateTimeOffset? WillCompleteAt)
+// The live timer's state (TimerStatus in the spec), a value object. Invariants: ADR-0004.
+public sealed record TimerStatus
 {
-    public static TimerStatus Initial(TimerSettings settings) => Pending(settings, TimerPhase.Session, 1);
-
-    public TimerStatus Start(TimerSettings settings, DateTimeOffset now)
+    private TimerStatus(
+        TimerPhase phase,
+        TimerState state,
+        int cycleProgress,
+        int remainingSeconds,
+        DateTimeOffset? willCompleteAt)
     {
-        var current = AdvanceTo(settings, now);
-
-        return current.State == TimerState.Running
-            ? current
-            : current with { State = TimerState.Running, WillCompleteAt = now.AddSeconds(current.RemainingSeconds) };
+        Phase = phase;
+        State = state;
+        CycleProgress = cycleProgress;
+        RemainingSeconds = remainingSeconds;
+        WillCompleteAt = willCompleteAt;
     }
 
-    public TimerStatus Stop(TimerSettings settings, DateTimeOffset now)
-    {
-        var current = AdvanceTo(settings, now);
+    public TimerPhase Phase { get; }
 
-        return current.State == TimerState.Running
-            ? current with { State = TimerState.Paused, WillCompleteAt = null }
-            : current;
-    }
+    public TimerState State { get; }
 
-    public TimerStatus Skip(TimerSettings settings, DateTimeOffset now)
-    {
-        var current = AdvanceTo(settings, now);
-        var (phase, cycleProgress) = PhaseCycle.Next(current.Phase, current.CycleProgress, settings.CycleLength);
+    public int CycleProgress { get; }
 
-        return Enter(settings, phase, cycleProgress, now);
-    }
+    public int RemainingSeconds { get; }
 
-    public TimerStatus Next(TimerSettings settings, DateTimeOffset now)
-    {
-        var current = AdvanceTo(settings, now);
-        var (phase, cycleProgress) = PhaseCycle.Next(current.Phase, current.CycleProgress, settings.CycleLength);
+    public DateTimeOffset? WillCompleteAt { get; }
 
-        return Pending(settings, phase, cycleProgress);
-    }
+    public static TimerStatus Create(
+        TimerPhase phase,
+        TimerState state,
+        int cycleProgress,
+        int remainingSeconds,
+        DateTimeOffset? willCompleteAt) =>
+        new(phase, state, cycleProgress, remainingSeconds, willCompleteAt);
 
-    public TimerStatus Previous(TimerSettings settings, DateTimeOffset now)
-    {
-        var current = AdvanceTo(settings, now);
-        var (phase, cycleProgress) = PhaseCycle.Previous(current.Phase, current.CycleProgress);
+    public static TimerStatus Pending(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
+        Create(phase, TimerState.Pending, cycleProgress, remainingSeconds, null);
 
-        return Pending(settings, phase, cycleProgress);
-    }
+    public static TimerStatus Paused(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
+        Create(phase, TimerState.Paused, cycleProgress, remainingSeconds, null);
 
-    public static TimerStatus RestartCycle(TimerSettings settings) => Initial(settings);
-
-    // Ends every phase whose time is up by `now`. An auto-started phase starts when the previous one
-    // ended, not when this runs, so the timer stays on wall-clock time after sleep.
-    public TimerStatus AdvanceTo(TimerSettings settings, DateTimeOffset now)
-    {
-        var current = this;
-        while (current is { State: TimerState.Running, WillCompleteAt: { } end } && end <= now)
-        {
-            var (phase, cycleProgress) = PhaseCycle.Next(current.Phase, current.CycleProgress, settings.CycleLength);
-            current = Enter(settings, phase, cycleProgress, end);
-        }
-
-        return current is { State: TimerState.Running, WillCompleteAt: { } willCompleteAt }
-            ? current with { RemainingSeconds = (int)Math.Ceiling((willCompleteAt - now).TotalSeconds) }
-            : current;
-    }
-
-    private static TimerStatus Enter(TimerSettings settings, TimerPhase phase, int cycleProgress, DateTimeOffset startAt)
-    {
-        if (!settings.AutoStarts(phase))
-        {
-            return Pending(settings, phase, cycleProgress);
-        }
-
-        var duration = settings.DurationSeconds(phase);
-        return new TimerStatus(phase, TimerState.Running, cycleProgress, duration, startAt.AddSeconds(duration));
-    }
-
-    private static TimerStatus Pending(TimerSettings settings, TimerPhase phase, int cycleProgress) =>
-        new(phase, TimerState.Pending, cycleProgress, settings.DurationSeconds(phase), null);
+    public static TimerStatus Running(TimerPhase phase, int cycleProgress, int remainingSeconds, DateTimeOffset willCompleteAt) =>
+        Create(phase, TimerState.Running, cycleProgress, remainingSeconds, willCompleteAt);
 }

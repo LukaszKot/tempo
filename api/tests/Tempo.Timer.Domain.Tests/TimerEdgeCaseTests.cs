@@ -1,58 +1,64 @@
+using Tempo.SharedKernel;
+
 namespace Tempo.Timer.Domain.Tests;
 
 public class TimerEdgeCaseTests
 {
+    private static readonly AccountId Account = new(Guid.NewGuid());
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 9, 0, 0, TimeSpan.Zero);
 
     private static TimerSettings Settings(int cycleLength = 4) => new(25, 5, 30, cycleLength, false, false);
 
     [Fact]
-    public void Initial_status_is_a_pending_Session_1() =>
+    public void A_new_timer_is_a_pending_Session_1() =>
         Assert.Equal(
-            new TimerStatus(TimerPhase.Session, TimerState.Pending, 1, 1500, null),
-            TimerStatus.Initial(Settings()));
+            TimerStatus.Pending(TimerPhase.Session, 1, 1500),
+            LiveTimer.Create(Account, Settings()).Status);
 
     [Fact]
     public void Skip_during_a_break_moves_to_the_next_pending_Session()
     {
-        var shortBreak = new TimerStatus(TimerPhase.ShortBreak, TimerState.Running, 2, 300, Now.AddMinutes(5));
+        var timer = LiveTimer.Restore(
+            Account, Settings(), TimerStatus.Running(TimerPhase.ShortBreak, 2, 300, Now.AddMinutes(5)));
 
-        Assert.Equal(
-            new TimerStatus(TimerPhase.Session, TimerState.Pending, 3, 1500, null),
-            shortBreak.Skip(Settings(), Now.AddMinutes(1)));
+        timer.Skip(Now.AddMinutes(1));
+
+        Assert.Equal(TimerStatus.Pending(TimerPhase.Session, 3, 1500), timer.Status);
     }
 
     [Fact]
     public void Previous_at_Session_1_stays_on_Session_1()
     {
-        var running = TimerStatus.Initial(Settings()).Start(Settings(), Now);
+        var timer = LiveTimer.Create(Account, Settings());
+        timer.Start(Now);
 
-        Assert.Equal(TimerStatus.Initial(Settings()), running.Previous(Settings(), Now.AddMinutes(10)));
+        timer.Previous(Now.AddMinutes(10));
+
+        Assert.Equal(TimerStatus.Pending(TimerPhase.Session, 1, 1500), timer.Status);
     }
 
     [Fact]
     public void Cycle_length_1_alternates_Session_and_Long_Break()
     {
-        var settings = Settings(cycleLength: 1);
-        var session = TimerStatus.Initial(settings);
+        var timer = LiveTimer.Create(Account, Settings(cycleLength: 1));
 
-        var longBreak = session.Next(settings, Now);
+        timer.Next(Now);
+        Assert.Equal(TimerStatus.Pending(TimerPhase.LongBreak, 1, 1800), timer.Status);
 
-        Assert.Equal(new TimerStatus(TimerPhase.LongBreak, TimerState.Pending, 1, 1800, null), longBreak);
-        Assert.Equal(session, longBreak.Next(settings, Now));
+        timer.Next(Now);
+        Assert.Equal(TimerStatus.Pending(TimerPhase.Session, 1, 1500), timer.Status);
     }
 
     [Fact]
     public void Skipping_through_a_cycle_follows_the_phase_order()
     {
-        var settings = Settings(cycleLength: 3);
-        var status = TimerStatus.Initial(settings);
+        var timer = LiveTimer.Create(Account, Settings(cycleLength: 3));
         var phases = new List<(TimerPhase, int)>();
 
         for (var step = 0; step < 7; step++)
         {
-            phases.Add((status.Phase, status.CycleProgress));
-            status = status.Skip(settings, Now);
+            phases.Add((timer.Status.Phase, timer.Status.CycleProgress));
+            timer.Skip(Now);
         }
 
         Assert.Equal(

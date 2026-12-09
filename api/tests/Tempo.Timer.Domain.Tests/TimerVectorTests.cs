@@ -1,11 +1,15 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using Tempo.SharedKernel;
+
 namespace Tempo.Timer.Domain.Tests;
 
-// Runs the shared vectors in spec/timer-vectors (format: its README.md).
+// Runs the shared vectors in spec/timer-vectors (format: its README.md) through the LiveTimer aggregate.
 public class TimerVectorTests
 {
+    private static readonly AccountId Account = new(Guid.Parse("7c9e6679-7425-40de-944b-e07fc1f90ae7"));
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
@@ -27,20 +31,22 @@ public class TimerVectorTests
     public void Timer_follows_the_vector(string id)
     {
         var (_, settings, given, when, then) = Vectors[id];
+        var timer = LiveTimer.Restore(Account, settings, given.ToStatus());
 
-        var actual = when.Action switch
+        Action<LiveTimer> action = when.Action switch
         {
-            "start" => given.Start(settings, when.At),
-            "stop" => given.Stop(settings, when.At),
-            "skip" => given.Skip(settings, when.At),
-            "next" => given.Next(settings, when.At),
-            "previous" => given.Previous(settings, when.At),
-            "restart" => TimerStatus.RestartCycle(settings),
-            "tick" => given.AdvanceTo(settings, when.At),
+            "start" => t => t.Start(when.At),
+            "stop" => t => t.Stop(when.At),
+            "skip" => t => t.Skip(when.At),
+            "next" => t => t.Next(when.At),
+            "previous" => t => t.Previous(when.At),
+            "restart" => t => t.RestartCycle(),
+            "tick" => t => t.AdvanceTo(when.At),
             _ => throw new InvalidOperationException($"Unknown action '{when.Action}'."),
         };
+        action(timer);
 
-        Assert.Equal(then, actual);
+        Assert.Equal(then.ToStatus(), timer.Status);
     }
 
     private sealed record TimerVectorFile(string Description, TimerVector[] Cases);
@@ -48,9 +54,20 @@ public class TimerVectorTests
     private sealed record TimerVector(
         string Name,
         TimerSettings Settings,
-        TimerStatus Given,
+        StatusJson Given,
         TimerAction When,
-        TimerStatus Then);
+        StatusJson Then);
+
+    private sealed record StatusJson(
+        TimerPhase Phase,
+        TimerState State,
+        int CycleProgress,
+        int RemainingSeconds,
+        DateTimeOffset? WillCompleteAt)
+    {
+        public TimerStatus ToStatus() =>
+            TimerStatus.Create(Phase, State, CycleProgress, RemainingSeconds, WillCompleteAt);
+    }
 
     private sealed record TimerAction(string Action, DateTimeOffset At);
 }

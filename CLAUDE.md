@@ -93,3 +93,4 @@ Everything above is copied verbatim from `platform`'s `CLAUDE.md` (see `platform
   - the domain events other modules react to.
 
   Pure rule logic may live in value objects or domain services, but commands go through the aggregate root. Adding base types to `Tempo.SharedKernel` (`Entity`, `AggregateRoot`, domain events) sets the pattern for every module, so it needs an ADR.
+- **Result pattern**: errors in the Domain and Application layers are values, not exceptions. An operation that can fail returns `Result` or `Result<T>` with an `Error` (code and message); the Result types are in `Tempo.SharedKernel`, see ADR-0006. A constructor that could fail is private, behind a factory that returns `Result<T>`. An operation that can't fail returns plain values. Exceptions are only for bugs (e.g. reading `Value` from a failed result) and infrastructure faults.

@@ -1,6 +1,6 @@
 using Tempo.SharedKernel.Results;
 
-namespace Tempo.SharedKernel.Domain;
+namespace Tempo.SharedKernel.Domain.Errors;
 
 public static class SharedKernelErrors
 {

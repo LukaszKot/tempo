@@ -1,6 +1,7 @@
+using Tempo.SharedKernel.Domain.Errors;
 using Tempo.SharedKernel.Results;
 
-namespace Tempo.SharedKernel.Domain;
+namespace Tempo.SharedKernel.Domain.ValueObjects;
 
 public sealed record AccountId
 {

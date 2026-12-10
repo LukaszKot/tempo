@@ -1,7 +1,12 @@
 using Tempo.SharedKernel.Domain;
+using Tempo.SharedKernel.Domain.ValueObjects;
 using Tempo.SharedKernel.Results;
+using Tempo.Timer.Domain.Errors;
+using Tempo.Timer.Domain.Events;
+using Tempo.Timer.Domain.Services;
+using Tempo.Timer.Domain.ValueObjects;
 
-namespace Tempo.Timer.Domain;
+namespace Tempo.Timer.Domain.Aggregates;
 
 public sealed class LiveTimer : AggregateRoot<AccountId>
 {

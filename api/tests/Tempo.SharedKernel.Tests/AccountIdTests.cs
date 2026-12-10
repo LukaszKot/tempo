@@ -1,4 +1,5 @@
-using Tempo.SharedKernel.Domain;
+using Tempo.SharedKernel.Domain.Errors;
+using Tempo.SharedKernel.Domain.ValueObjects;
 
 namespace Tempo.SharedKernel.Tests;
 

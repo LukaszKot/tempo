@@ -1,6 +1,7 @@
 using Tempo.SharedKernel.Results;
+using Tempo.Timer.Domain.ValueObjects;
 
-namespace Tempo.Timer.Domain;
+namespace Tempo.Timer.Domain.Errors;
 
 public static class TimerErrors
 {

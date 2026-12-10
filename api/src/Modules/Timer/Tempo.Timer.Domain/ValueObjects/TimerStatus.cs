@@ -1,6 +1,7 @@
 using Tempo.SharedKernel.Results;
+using Tempo.Timer.Domain.Errors;
 
-namespace Tempo.Timer.Domain;
+namespace Tempo.Timer.Domain.ValueObjects;
 
 public sealed record TimerStatus
 {

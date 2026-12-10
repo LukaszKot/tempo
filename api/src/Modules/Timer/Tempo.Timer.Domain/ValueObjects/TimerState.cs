@@ -1,4 +1,4 @@
-namespace Tempo.Timer.Domain;
+namespace Tempo.Timer.Domain.ValueObjects;
 
 public enum TimerState
 {

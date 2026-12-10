@@ -1,3 +1,6 @@
+using Tempo.Timer.Domain.Aggregates;
+using Tempo.Timer.Domain.ValueObjects;
+
 namespace Tempo.Timer.Domain.Tests;
 
 public class TimerEdgeCaseTests

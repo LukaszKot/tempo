@@ -1,4 +1,6 @@
-namespace Tempo.Timer.Domain;
+using Tempo.Timer.Domain.ValueObjects;
+
+namespace Tempo.Timer.Domain.Services;
 
 internal static class PhaseCycle
 {

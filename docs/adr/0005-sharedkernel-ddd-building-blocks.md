@@ -18,6 +18,16 @@
 - **`IDomainEvent`**: something that happened in the domain, with `OccurredAt`. Events are immutable records named in the past tense.
 - **`AccountId`**: the identity of the signed-in account, the Entra External ID object id (ADR-0001). It can't be empty. Every module keys its aggregates by it, so it lives here instead of in one module's Contracts.
 
+Domain code is split into folders by kind, and namespaces follow the folders. Each module's Domain project has:
+- `Aggregates/`: aggregate roots;
+- `Entities/`: entities that aren't roots;
+- `ValueObjects/`: value objects and the enums they use;
+- `Events/`: domain events;
+- `Services/`: domain services;
+- `Errors/`: the module's errors.
+
+A folder exists only once it has something in it. The SharedKernel's `Domain/` follows the same split, except that the base types (`Entity<TId>`, `AggregateRoot<TId>`, `IDomainEvent`) stay at its root.
+
 Value objects have no base type. They are C# `record`s with get-only properties that check their invariants in their constructor or factory methods. Where a positional record's `with` expression could skip those checks, the record exposes no settable properties.
 
 The domain doesn't dispatch events. The Application layer reads `DomainEvents` after a command and hands them on (to other modules through their Contracts, or to Timer Sync), then calls `ClearDomainEvents()`. That wiring is built by the first ticket that needs it.

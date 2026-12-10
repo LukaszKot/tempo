@@ -1,4 +1,7 @@
-using Tempo.SharedKernel.Domain;
+using Tempo.SharedKernel.Domain.ValueObjects;
+using Tempo.Timer.Domain.Aggregates;
+using Tempo.Timer.Domain.Events;
+using Tempo.Timer.Domain.ValueObjects;
 
 namespace Tempo.Timer.Domain.Tests;
 

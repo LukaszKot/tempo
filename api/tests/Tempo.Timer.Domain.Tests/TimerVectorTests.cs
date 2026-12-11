@@ -65,8 +65,13 @@ public class TimerVectorTests
         bool AutoStartSessions)
     {
         public TimerSettings ToSettings() =>
-            TimerSettings.Create(
-                SessionMinutes, ShortBreakMinutes, LongBreakMinutes, CycleLength, AutoStartBreaks, AutoStartSessions).Value;
+            new(
+                Given.Minutes(SessionMinutes),
+                Given.Minutes(ShortBreakMinutes),
+                Given.Minutes(LongBreakMinutes),
+                ValueObjects.CycleLength.Create(CycleLength).Value,
+                AutoStartBreaks,
+                AutoStartSessions);
     }
 
     private sealed record StatusJson(
@@ -76,8 +81,7 @@ public class TimerVectorTests
         int RemainingSeconds,
         DateTimeOffset? WillCompleteAt)
     {
-        public TimerStatus ToStatus() =>
-            TimerStatus.Create(Phase, State, CycleProgress, RemainingSeconds, WillCompleteAt).Value;
+        public TimerStatus ToStatus() => Given.Status(Phase, State, CycleProgress, RemainingSeconds, WillCompleteAt);
     }
 
     private sealed record TimerAction(string Action, DateTimeOffset At);

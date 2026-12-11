@@ -4,20 +4,23 @@ namespace Tempo.Timer.Domain.Services;
 
 internal static class PhaseCycle
 {
-    public static (TimerPhase Phase, int CycleProgress) Next(TimerPhase phase, int cycleProgress, int cycleLength) =>
+    public static (TimerPhase Phase, CycleProgress CycleProgress) Next(
+        TimerPhase phase,
+        CycleProgress cycleProgress,
+        CycleLength cycleLength) =>
         phase switch
         {
-            TimerPhase.Session when cycleProgress >= cycleLength => (TimerPhase.LongBreak, cycleProgress),
+            TimerPhase.Session when cycleProgress.Completes(cycleLength) => (TimerPhase.LongBreak, cycleProgress),
             TimerPhase.Session => (TimerPhase.ShortBreak, cycleProgress),
-            TimerPhase.ShortBreak => (TimerPhase.Session, cycleProgress + 1),
-            _ => (TimerPhase.Session, 1),
+            TimerPhase.ShortBreak => (TimerPhase.Session, cycleProgress.Next()),
+            _ => (TimerPhase.Session, CycleProgress.First),
         };
 
-    public static (TimerPhase Phase, int CycleProgress) Previous(TimerPhase phase, int cycleProgress) =>
+    public static (TimerPhase Phase, CycleProgress CycleProgress) Previous(TimerPhase phase, CycleProgress cycleProgress) =>
         phase switch
         {
-            TimerPhase.Session when cycleProgress > 1 => (TimerPhase.ShortBreak, cycleProgress - 1),
-            TimerPhase.Session => (TimerPhase.Session, 1),
+            TimerPhase.Session when !cycleProgress.IsFirst => (TimerPhase.ShortBreak, cycleProgress.Previous()),
+            TimerPhase.Session => (TimerPhase.Session, CycleProgress.First),
             _ => (TimerPhase.Session, cycleProgress),
         };
 }

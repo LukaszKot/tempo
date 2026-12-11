@@ -55,7 +55,7 @@ public class TimerEdgeCaseTests
 
         for (var step = 0; step < 7; step++)
         {
-            phases.Add((timer.Status.Phase, timer.Status.CycleProgress));
+            phases.Add((timer.Status.Phase, timer.Status.CycleProgress.Value));
             timer.Skip(Now);
         }
 

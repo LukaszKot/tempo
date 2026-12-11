@@ -8,14 +8,14 @@ public sealed record TimerStatus
     private TimerStatus(
         TimerPhase phase,
         TimerState state,
-        int cycleProgress,
-        int remainingSeconds,
+        CycleProgress cycleProgress,
+        RemainingTime remainingTime,
         DateTimeOffset? willCompleteAt)
     {
         Phase = phase;
         State = state;
         CycleProgress = cycleProgress;
-        RemainingSeconds = remainingSeconds;
+        RemainingTime = remainingTime;
         WillCompleteAt = willCompleteAt;
     }
 
@@ -23,43 +23,32 @@ public sealed record TimerStatus
 
     public TimerState State { get; }
 
-    public int CycleProgress { get; }
+    public CycleProgress CycleProgress { get; }
 
-    public int RemainingSeconds { get; }
+    public RemainingTime RemainingTime { get; }
 
     public DateTimeOffset? WillCompleteAt { get; }
 
     public static Result<TimerStatus> Create(
         TimerPhase phase,
         TimerState state,
-        int cycleProgress,
-        int remainingSeconds,
-        DateTimeOffset? willCompleteAt)
-    {
-        if (cycleProgress < 1)
-        {
-            return TimerErrors.CycleProgressOutOfRange;
-        }
+        CycleProgress cycleProgress,
+        RemainingTime remainingTime,
+        DateTimeOffset? willCompleteAt) =>
+        (state == TimerState.Running) == willCompleteAt.HasValue
+            ? new TimerStatus(phase, state, cycleProgress, remainingTime, willCompleteAt)
+            : TimerErrors.WillCompleteAtMismatch;
 
-        if (remainingSeconds < 1)
-        {
-            return TimerErrors.RemainingSecondsOutOfRange;
-        }
+    internal static TimerStatus Pending(TimerPhase phase, CycleProgress cycleProgress, RemainingTime remainingTime) =>
+        new(phase, TimerState.Pending, cycleProgress, remainingTime, null);
 
-        if ((state == TimerState.Running) != willCompleteAt.HasValue)
-        {
-            return TimerErrors.WillCompleteAtMismatch;
-        }
+    internal static TimerStatus Paused(TimerPhase phase, CycleProgress cycleProgress, RemainingTime remainingTime) =>
+        new(phase, TimerState.Paused, cycleProgress, remainingTime, null);
 
-        return new TimerStatus(phase, state, cycleProgress, remainingSeconds, willCompleteAt);
-    }
-
-    internal static TimerStatus Pending(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
-        new(phase, TimerState.Pending, cycleProgress, remainingSeconds, null);
-
-    internal static TimerStatus Paused(TimerPhase phase, int cycleProgress, int remainingSeconds) =>
-        new(phase, TimerState.Paused, cycleProgress, remainingSeconds, null);
-
-    internal static TimerStatus Running(TimerPhase phase, int cycleProgress, int remainingSeconds, DateTimeOffset willCompleteAt) =>
-        new(phase, TimerState.Running, cycleProgress, remainingSeconds, willCompleteAt);
+    internal static TimerStatus Running(
+        TimerPhase phase,
+        CycleProgress cycleProgress,
+        RemainingTime remainingTime,
+        DateTimeOffset willCompleteAt) =>
+        new(phase, TimerState.Running, cycleProgress, remainingTime, willCompleteAt);
 }

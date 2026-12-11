@@ -35,7 +35,7 @@ public class LiveTimerTests
 
         timer.AdvanceTo(Nine.AddMinutes(40));
 
-        Assert.Equal([new PhaseCompleted(Account, TimerPhase.Session, 1, Nine.AddMinutes(25))], timer.DomainEvents);
+        Assert.Equal([new PhaseCompleted(Account, TimerPhase.Session, Given.Progress(1), Nine.AddMinutes(25))], timer.DomainEvents);
     }
 
     [Fact]
@@ -47,8 +47,8 @@ public class LiveTimerTests
 
         Assert.Equal(
             [
-                new PhaseCompleted(Account, TimerPhase.Session, 1, Nine.AddMinutes(25)),
-                new PhaseCompleted(Account, TimerPhase.ShortBreak, 1, Nine.AddMinutes(30)),
+                new PhaseCompleted(Account, TimerPhase.Session, Given.Progress(1), Nine.AddMinutes(25)),
+                new PhaseCompleted(Account, TimerPhase.ShortBreak, Given.Progress(1), Nine.AddMinutes(30)),
             ],
             timer.DomainEvents);
     }
@@ -63,7 +63,7 @@ public class LiveTimerTests
 
         Assert.Equal(
             [
-                new PhaseCompleted(Account, TimerPhase.LongBreak, 4, Nine.AddMinutes(30)),
+                new PhaseCompleted(Account, TimerPhase.LongBreak, Given.Progress(4), Nine.AddMinutes(30)),
                 new CycleCompleted(Account, Nine.AddMinutes(30)),
             ],
             timer.DomainEvents);
@@ -76,7 +76,7 @@ public class LiveTimerTests
 
         timer.Skip(Nine.AddMinutes(10));
 
-        Assert.Equal([new PhaseSkipped(Account, TimerPhase.Session, 2, Nine.AddMinutes(10))], timer.DomainEvents);
+        Assert.Equal([new PhaseSkipped(Account, TimerPhase.Session, Given.Progress(2), Nine.AddMinutes(10))], timer.DomainEvents);
     }
 
     [Fact]
@@ -88,8 +88,8 @@ public class LiveTimerTests
 
         Assert.Equal(
             [
-                new PhaseCompleted(Account, TimerPhase.Session, 1, Nine.AddMinutes(25)),
-                new PhaseSkipped(Account, TimerPhase.ShortBreak, 1, Nine.AddMinutes(27)),
+                new PhaseCompleted(Account, TimerPhase.Session, Given.Progress(1), Nine.AddMinutes(25)),
+                new PhaseSkipped(Account, TimerPhase.ShortBreak, Given.Progress(1), Nine.AddMinutes(27)),
             ],
             timer.DomainEvents);
     }
@@ -102,7 +102,7 @@ public class LiveTimerTests
         timer.Skip(Nine);
 
         Assert.Equal(
-            [new PhaseSkipped(Account, TimerPhase.LongBreak, 4, Nine), new CycleCompleted(Account, Nine)],
+            [new PhaseSkipped(Account, TimerPhase.LongBreak, Given.Progress(4), Nine), new CycleCompleted(Account, Nine)],
             timer.DomainEvents);
     }
 

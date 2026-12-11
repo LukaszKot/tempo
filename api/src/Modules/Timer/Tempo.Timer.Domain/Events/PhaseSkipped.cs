@@ -4,5 +4,5 @@ using Tempo.Timer.Domain.ValueObjects;
 
 namespace Tempo.Timer.Domain.Events;
 
-public sealed record PhaseSkipped(AccountId AccountId, TimerPhase Phase, int CycleProgress, DateTimeOffset OccurredAt)
+public sealed record PhaseSkipped(AccountId AccountId, TimerPhase Phase, CycleProgress CycleProgress, DateTimeOffset OccurredAt)
     : IDomainEvent;

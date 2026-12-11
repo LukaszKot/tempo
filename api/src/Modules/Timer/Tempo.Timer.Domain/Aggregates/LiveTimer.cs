@@ -22,10 +22,10 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
     public TimerStatus Status { get; private set; }
 
     public static LiveTimer Create(AccountId id, TimerSettings settings) =>
-        new(id, settings, TimerStatus.Pending(TimerPhase.Session, 1, settings.DurationSeconds(TimerPhase.Session)));
+        new(id, settings, TimerStatus.Pending(TimerPhase.Session, CycleProgress.First, RemainingTime.Of(settings.SessionDuration)));
 
     public static Result<LiveTimer> Restore(AccountId id, TimerSettings settings, TimerStatus status) =>
-        status.CycleProgress > settings.CycleLength
+        status.CycleProgress.Exceeds(settings.CycleLength)
             ? TimerErrors.CycleProgressBeyondCycleLength
             : new LiveTimer(id, settings, status);
 
@@ -36,7 +36,7 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
         if (Status.State != TimerState.Running)
         {
             Status = TimerStatus.Running(
-                Status.Phase, Status.CycleProgress, Status.RemainingSeconds, now.AddSeconds(Status.RemainingSeconds));
+                Status.Phase, Status.CycleProgress, Status.RemainingTime, now.AddSeconds(Status.RemainingTime.Seconds));
         }
     }
 
@@ -46,7 +46,7 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
 
         if (Status.State == TimerState.Running)
         {
-            Status = TimerStatus.Paused(Status.Phase, Status.CycleProgress, Status.RemainingSeconds);
+            Status = TimerStatus.Paused(Status.Phase, Status.CycleProgress, Status.RemainingTime);
         }
     }
 
@@ -77,7 +77,7 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
         Status = PendingStatus(phase, cycleProgress);
     }
 
-    public void RestartCycle() => Status = PendingStatus(TimerPhase.Session, 1);
+    public void RestartCycle() => Status = PendingStatus(TimerPhase.Session, CycleProgress.First);
 
     public void AdvanceTo(DateTimeOffset now)
     {
@@ -91,8 +91,8 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
 
         if (Status is { State: TimerState.Running, WillCompleteAt: { } willCompleteAt })
         {
-            var remainingSeconds = (int)Math.Ceiling((willCompleteAt - now).TotalSeconds);
-            Status = TimerStatus.Running(Status.Phase, Status.CycleProgress, remainingSeconds, willCompleteAt);
+            Status = TimerStatus.Running(
+                Status.Phase, Status.CycleProgress, RemainingTime.Until(willCompleteAt, now), willCompleteAt);
         }
     }
 
@@ -104,17 +104,17 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
         }
     }
 
-    private TimerStatus Enter(TimerPhase phase, int cycleProgress, DateTimeOffset startAt)
+    private TimerStatus Enter(TimerPhase phase, CycleProgress cycleProgress, DateTimeOffset startAt)
     {
         if (!Settings.AutoStarts(phase))
         {
             return PendingStatus(phase, cycleProgress);
         }
 
-        var duration = Settings.DurationSeconds(phase);
-        return TimerStatus.Running(phase, cycleProgress, duration, startAt.AddSeconds(duration));
+        var duration = Settings.DurationOf(phase);
+        return TimerStatus.Running(phase, cycleProgress, RemainingTime.Of(duration), startAt.AddSeconds(duration.Seconds));
     }
 
-    private TimerStatus PendingStatus(TimerPhase phase, int cycleProgress) =>
-        TimerStatus.Pending(phase, cycleProgress, Settings.DurationSeconds(phase));
+    private TimerStatus PendingStatus(TimerPhase phase, CycleProgress cycleProgress) =>
+        TimerStatus.Pending(phase, cycleProgress, RemainingTime.Of(Settings.DurationOf(phase)));
 }

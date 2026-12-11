@@ -20,10 +20,15 @@ The model uses the building blocks of ADR-0005.
 | Element | Kind | Holds | Invariants (enforced on creation; a violation is a failed Result, ADR-0006) |
 | --- | --- | --- | --- |
 | `LiveTimer` | **Aggregate root**, identity `AccountId` (one per account) | The `TimerSettings` it runs with and the current `TimerStatus` | `cycleProgress` ≤ the settings' cycle length |
-| `TimerStatus` | **Value object** | `phase` (`session`, `shortBreak`, `longBreak`), `state` (`pending`, `running`, `paused`), `cycleProgress`, `remainingSeconds`, `willCompleteAt` | `willCompleteAt` is set if and only if the state is Running; `cycleProgress` ≥ 1; `remainingSeconds` ≥ 1 |
-| `TimerSettings` | **Value object** | The three durations in minutes, `cycleLength`, `autoStartBreaks`, `autoStartSessions` | Durations 1 to 90; cycle length 1 to 10 |
+| `TimerStatus` | **Value object** | `phase` (`session`, `shortBreak`, `longBreak`), `state` (`pending`, `running`, `paused`), a `CycleProgress`, a `RemainingTime`, `willCompleteAt` | `willCompleteAt` is set if and only if the state is Running |
+| `TimerSettings` | **Value object** | Three `PhaseDuration`s (Session, Short Break, Long Break), a `CycleLength`, `autoStartBreaks`, `autoStartSessions` | Built from valid parts, so it can't fail |
+| `PhaseDuration` | **Value object** | Minutes, and the same length in seconds | 1 to 90 minutes |
+| `CycleLength` | **Value object** | Sessions per cycle | 1 to 10 |
+| `CycleProgress` | **Value object** | The current Session number n | n ≥ 1. `Next()`, `Previous()` (a bug at Session 1), and `Completes` / `Exceeds` a `CycleLength` |
+| `RemainingTime` | **Value object** | Whole seconds left in the phase | At least 1 second. Built from a full `PhaseDuration`, or from `willCompleteAt − now` rounded up |
 | `PhaseCycle` | **Domain service** (pure, internal) | — | The phase order below |
 
+- Numbers with rules of their own are value objects, not bare integers. Each has a `Create` factory that returns a failed `Result` when its rule is broken (ADR-0006).
 - The aggregate is called `LiveTimer`, not `Timer`, because `Timer` would collide with the `Tempo.Timer` namespace and `System.Threading.Timer`.
 - **Settings:** `LiveTimer` holds its own copy of the *effective* settings, meaning after any tag preset, so it can check every invariant on its own. Changing them is a later ticket's command (presets, Settings).
 - **Commands** go only through the aggregate root: `Start`, `Stop`, `Skip`, `Next`, `Previous`, `RestartCycle` and `AdvanceTo` (observe the timer at a moment). `LiveTimer.Create` starts a new account's timer at a pending Session 1. `LiveTimer.Restore` rebuilds one from storage or from a vector and returns a failed Result if the invariants are broken. Commands never fail (ADR-0006).

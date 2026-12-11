@@ -1,4 +1,5 @@
 using Tempo.SharedKernel.Results;
+using Tempo.Timer.Domain.Errors;
 
 namespace Tempo.Timer.Domain.ValueObjects;
 
@@ -11,5 +12,6 @@ public sealed record CycleLength
 
     public int Value { get; }
 
-    public static Result<CycleLength> Create(int value) => throw new NotImplementedException();
+    public static Result<CycleLength> Create(int value) =>
+        value is >= Min and <= Max ? new CycleLength(value) : TimerErrors.CycleLengthOutOfRange;
 }

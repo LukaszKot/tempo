@@ -1,4 +1,5 @@
 using Tempo.SharedKernel.Results;
+using Tempo.Timer.Domain.Errors;
 
 namespace Tempo.Timer.Domain.ValueObjects;
 
@@ -8,7 +9,8 @@ public sealed record RemainingTime
 
     public int Seconds { get; }
 
-    public static Result<RemainingTime> Create(int seconds) => throw new NotImplementedException();
+    public static Result<RemainingTime> Create(int seconds) =>
+        seconds >= 1 ? new RemainingTime(seconds) : TimerErrors.RemainingTimeOutOfRange;
 
     public static RemainingTime Of(PhaseDuration duration) => new(duration.Seconds);
 

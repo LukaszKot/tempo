@@ -1,4 +1,5 @@
 using Tempo.SharedKernel.Results;
+using Tempo.Timer.Domain.Errors;
 
 namespace Tempo.Timer.Domain.ValueObjects;
 
@@ -12,7 +13,8 @@ public sealed record CycleProgress
 
     public bool IsFirst => Value == 1;
 
-    public static Result<CycleProgress> Create(int value) => throw new NotImplementedException();
+    public static Result<CycleProgress> Create(int value) =>
+        value >= 1 ? new CycleProgress(value) : TimerErrors.CycleProgressOutOfRange;
 
     public bool Completes(CycleLength cycleLength) => Value >= cycleLength.Value;
 

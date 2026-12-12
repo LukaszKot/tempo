@@ -1,0 +1,208 @@
+{
+  "description": "Phases that end while the device sleeps or the tab is in the background.",
+  "cases": [
+    {
+      "name": "the next phase starts when the previous one ended, not when noticed",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:26:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 240,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      }
+    },
+    {
+      "name": "several phases pass while asleep",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:40:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 2,
+        "remainingSeconds": 900,
+        "willCompleteAt": "2026-01-01T09:55:00Z"
+      }
+    },
+    {
+      "name": "a whole cycle passes while asleep",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T11:30:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1200,
+        "willCompleteAt": "2026-01-01T11:50:00Z"
+      }
+    },
+    {
+      "name": "a chained phase that ends exactly when noticed",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:30:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 2,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:55:00Z"
+      }
+    },
+    {
+      "name": "catching up stops at the first phase that doesn't auto-start",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T10:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "auto-start sessions alone doesn't carry past a Session's end",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T12:00:00Z"
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a paused timer doesn't catch up",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": true
+      },
+      "given": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 900,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T15:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 900,
+        "willCompleteAt": null
+      }
+    }
+  ]
+}

@@ -18,5 +18,7 @@
     <Project Path="tests/Tempo.Api.Tests/Tempo.Api.Tests.csproj" />
     <Project Path="tests/Tempo.Architecture.Tests/Tempo.Architecture.Tests.csproj" />
     <Project Path="tests/Tempo.IntegrationTests/Tempo.IntegrationTests.csproj" />
+    <Project Path="tests/Tempo.SharedKernel.Tests/Tempo.SharedKernel.Tests.csproj" />
+    <Project Path="tests/Tempo.Timer.Domain.Tests/Tempo.Timer.Domain.Tests.csproj" />
   </Folder>
 </Solution>

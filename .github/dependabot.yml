@@ -10,6 +10,10 @@ updates:
     directory: "/api"
     schedule:
       interval: "weekly"
+    groups:
+      sqlclient:
+        patterns:
+          - "Microsoft.Data.SqlClient*"
 
   - package-ecosystem: "docker"
     directory: "/api/src/Hosts/Tempo.Api"

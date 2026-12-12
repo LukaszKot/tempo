@@ -9,6 +9,6 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 | [0001](0001-tempo-architecture.md) | Tempo architecture — hosting, data, clients, Timer Sync and offline sync | accepted | 2026-11-30 | PA-168 |
 | [0002](0002-modular-monolith.md) | Modular monolith for the API | proposed | 2026-12-01 | PA-170 |
 | [0003](0003-migrations-gate-api-rollout.md) | Migrations run as a Container Apps job before each API rollout | accepted | 2026-12-07 | PA-172 |
-| [0004](0004-timer-state-model-and-vectors.md) | Timer domain model and the timer test-vector format | proposed | 2026-12-08 | PA-179 |
-| [0005](0005-sharedkernel-ddd-building-blocks.md) | Tactical DDD building blocks in the SharedKernel | proposed | 2026-12-09 | PA-179 |
-| [0006](0006-result-pattern.md) | Errors are Result values, not exceptions | proposed | 2026-12-09 | PA-179 |
+| [0004](0004-timer-state-model-and-vectors.md) | Timer domain model and the timer test-vector format | accepted | 2026-12-08 | PA-179 |
+| [0005](0005-sharedkernel-ddd-building-blocks.md) | Tactical DDD building blocks in the SharedKernel | accepted | 2026-12-09 | PA-179 |
+| [0006](0006-result-pattern.md) | Errors are Result values, not exceptions | accepted | 2026-12-09 | PA-179 |

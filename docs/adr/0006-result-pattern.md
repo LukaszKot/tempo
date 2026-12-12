@@ -1,7 +1,7 @@
 # ADR-0006: Errors are Result values, not exceptions
 
 **Date**: 2026-12-09
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-179
 

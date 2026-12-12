@@ -1,7 +1,7 @@
 # ADR-0004: Timer domain model and the timer test-vector format
 
 **Date**: 2026-12-08
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-179
 

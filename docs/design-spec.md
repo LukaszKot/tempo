@@ -108,11 +108,13 @@ The iPhone app uses a tab bar with Timer, Statistics and Settings. The web app s
 *(Diagram not exported: timer model · phase cycle and Pending/Running/Paused states. See the Claude Doc.)*
 
 - **Phase end:** play the phase's sound and post a notification. Show a quote after a Session if enabled. Then either auto-start the next phase or leave it pending.
-- **Long Break placement:** after Session number N, where N is the cycle length; otherwise a Short Break. Restart cycle goes back to a pending Session 1.
-- **Skip:** during a break, skip starts the next Session (subject to auto-start). During a Session, skip records it as incomplete (inferred from the stats' incomplete-session filter).
+- **Long Break placement:** after Session number N, where N is the cycle length; otherwise a Short Break. Restart cycle goes back to a pending Session 1. The cycle dots count Sessions: a break keeps the number of the Session before it.
+- **Skip:** during a break, skip starts the next Session (subject to auto-start). During a Session, skip moves to the break that follows it (subject to auto-start) and records the Session as incomplete (inferred from the stats' incomplete-session filter). The skipped Session still counts toward the cycle.
+- **Previous / Next:** move one phase along the cycle and leave it pending at its full duration, from any state; they never auto-start. Previous at Session 1 stays on Session 1. Next on a Long Break completes the cycle.
 - **Pause:** Stop keeps the remaining time. Each pause SHOULD be counted as an interruption on the session.
+- **Repeated controls:** Start while running, and Stop while paused or pending, change nothing, so a repeated tap, Shortcut or synced message is harmless.
 - **Presets:** choosing a tag that has a preset swaps in its durations, cycle and auto-start settings. Settings shows "Preset active". Deselecting the tag restores the previous settings.
-- **Sleep and quit:** state persists when the app or tab closes. A running timer is computed from wall-clock time, so it stays correct after the phone locks or the tab goes to the background (`willCompleteAt`) *(proposed)*.
+- **Sleep and quit:** state persists when the app or tab closes. A running timer is computed from wall-clock time, so it stays correct after the phone locks or the tab goes to the background. Phases that end in the meantime are caught up: each auto-started phase starts when the one before it ended (`willCompleteAt`) *(proposed)*.
 - **Sync:** with Timer Sync on, every state change is sent to the Tempo backend and the other client follows it. Stats sync independently.
 
 ### Threads
@@ -150,7 +152,7 @@ All four ladders reach their maximum after 19 completed cycles.
 
 **Rules:**
 
-- **Completed cycle:** a cycle counts when its Long Break ends or is skipped. Restart cycle doesn't count.
+- **Completed cycle:** a cycle counts when its Long Break ends, is skipped, or is left with Next. Restart cycle doesn't count.
 - **Locked settings:** while progressive cycle is on, the four settings can't be edited by hand, and tag presets don't change them.
 - **Turning it off:** the current values stay as the user's manual settings. For example, 30 / 5 / 20 / 6 remains after turning it off.
 - **Turning it on again:** it always starts from 15 / 5 / 15 / 1.

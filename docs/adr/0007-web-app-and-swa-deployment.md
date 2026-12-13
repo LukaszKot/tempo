@@ -1,7 +1,7 @@
 # ADR-0007: Web app tooling and Static Web Apps deployment
 
 **Date**: 2026-12-13
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-173
 

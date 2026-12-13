@@ -12,3 +12,4 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 | [0004](0004-timer-state-model-and-vectors.md) | Timer domain model and the timer test-vector format | accepted | 2026-12-08 | PA-179 |
 | [0005](0005-sharedkernel-ddd-building-blocks.md) | Tactical DDD building blocks in the SharedKernel | accepted | 2026-12-09 | PA-179 |
 | [0006](0006-result-pattern.md) | Errors are Result values, not exceptions | accepted | 2026-12-09 | PA-179 |
+| [0007](0007-web-app-and-swa-deployment.md) | Web app tooling and Static Web Apps deployment | proposed | 2026-12-13 | PA-173 |

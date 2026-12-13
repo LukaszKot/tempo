@@ -28,3 +28,8 @@ output "migrations_identity_principal_id" {
   value     = azurerm_user_assigned_identity.migrations.principal_id
   sensitive = true
 }
+
+output "web_default_host_name" {
+  description = "The web app's default hostname on Azure Static Web Apps."
+  value       = azurerm_static_web_app.web.default_host_name
+}

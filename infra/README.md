@@ -40,6 +40,7 @@ The workflow sets the state key, `main.tfstate`.
 |---|---|
 | `resource_group_location` | The location of `rg-tempo`. Nothing consumes it. It shows that CI can read the resource group. |
 | `api_fqdn` | The API's public hostname. |
+| `web_default_host_name` | The web app's default hostname on Static Web Apps. |
 | `api_identity_client_id`, `migrations_identity_client_id` | Client IDs of the API and migrations managed identities. Sensitive. `platform` creates database users from them (PA-278). |
 | `api_identity_principal_id`, `migrations_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
 
@@ -67,3 +68,18 @@ Terraform sets only the first image (`:latest`) and then ignores it. On every me
 The first merge that changes both `infra/main` and the API can deploy before the Terraform apply has finished. If the migration step fails for that reason, re-run `deploy` once the apply is done.
 
 Images are public GHCR packages, so no registry credentials are needed. A new GHCR package starts private, so make it public after its first push.
+
+## Static Web App
+
+`static_web_app.tf` creates `stapp-tempo-web`, the web app's Static Web App (ADR-0007). It's on the Free tier, has preview environments on, and is in West Europe, because Static Web Apps only runs in a few regions.
+
+`.github/workflows/web.yml` builds and tests `web/` once, then uploads the built `dist/`. There's no build on the Azure side.
+- On merge to `main` it deploys to production, at `https://<web_default_host_name>`.
+- On a PR from this repo it deploys to a preview environment and comments its URL on the PR. Closing the PR removes the environment.
+- Dependabot PRs and PRs from forks don't deploy.
+
+The deployment token isn't stored anywhere. The deploy job signs in with the same OIDC identity as the other workflows and reads the token with `az staticwebapp secrets list`, then masks it in the log.
+
+If `stapp-tempo-web` doesn't exist yet, the deploy job writes a notice and ends without failing. That happens on the PR that adds it (Terraform applies only on merge), and when a merge's web deploy finishes before the Terraform apply. Re-run the `deploy` job once the apply is done.
+
+The Free tier allows 3 preview environments. If a PR was closed without the `close-preview` job running, delete its environment in the portal or with `az staticwebapp environment delete`.

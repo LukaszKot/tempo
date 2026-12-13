@@ -15,6 +15,11 @@ updates:
         patterns:
           - "Microsoft.Data.SqlClient*"
 
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+
   - package-ecosystem: "docker"
     directory: "/api/src/Hosts/Tempo.Api"
     schedule:

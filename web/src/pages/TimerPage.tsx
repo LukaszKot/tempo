@@ -1,3 +1,9 @@
+import Typography from '@mui/material/Typography'
+
 export default function TimerPage() {
-  return <h1>Timer</h1>
+  return (
+    <Typography variant="h4" component="h1">
+      Timer
+    </Typography>
+  )
 }

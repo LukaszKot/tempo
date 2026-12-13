@@ -1,3 +1,9 @@
+import Typography from '@mui/material/Typography'
+
 export default function StatisticsPage() {
-  return <h1>Statistics</h1>
+  return (
+    <Typography variant="h4" component="h1">
+      Statistics
+    </Typography>
+  )
 }

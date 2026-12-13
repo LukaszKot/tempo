@@ -1,13 +1,12 @@
 # Tempo web
 
-The React web client (ADR-0001, ADR-0007). Node 24 or later.
+The React web client (ADR-0001, ADR-0007, ADR-0008), built with Material UI. Node 24 or later.
 
 ```sh
 npm ci
 npm run dev          # http://localhost:5173
 npm run lint
 npm run format:check
-npm test             # Vitest unit tests
 npm run build
 npm run e2e          # Playwright smoke test against the build, at desktop and phone widths
 ```

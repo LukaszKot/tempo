@@ -1,38 +1,48 @@
-import { appearances, type Appearance } from '../appearance'
+import FormControl from '@mui/material/FormControl'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import FormLabel from '@mui/material/FormLabel'
+import Radio from '@mui/material/Radio'
+import RadioGroup from '@mui/material/RadioGroup'
+import Typography from '@mui/material/Typography'
+import { useColorScheme } from '@mui/material/styles'
 
-const labels: Record<Appearance, string> = {
-  system: 'System',
-  light: 'Light',
-  dark: 'Dark',
-}
+type Appearance = 'system' | 'light' | 'dark'
 
-type Props = {
-  appearance: Appearance
-  onAppearanceChange: (appearance: Appearance) => void
-}
+const appearances: { value: Appearance; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
 
-export default function SettingsPage({
-  appearance,
-  onAppearanceChange,
-}: Props) {
+export default function SettingsPage() {
+  const { mode, setMode } = useColorScheme()
+
   return (
     <>
-      <h1>Settings</h1>
-      <fieldset role="radiogroup" aria-labelledby="appearance-legend">
-        <legend id="appearance-legend">Appearance</legend>
-        {appearances.map((option) => (
-          <label key={option}>
-            <input
-              type="radio"
-              name="appearance"
-              value={option}
-              checked={appearance === option}
-              onChange={() => onAppearanceChange(option)}
-            />
-            {labels[option]}
-          </label>
-        ))}
-      </fieldset>
+      <Typography variant="h4" component="h1" gutterBottom>
+        Settings
+      </Typography>
+      {mode && (
+        <FormControl>
+          <FormLabel id="appearance-label">Appearance</FormLabel>
+          <RadioGroup
+            row
+            aria-labelledby="appearance-label"
+            name="appearance"
+            value={mode}
+            onChange={(event) => setMode(event.target.value as Appearance)}
+          >
+            {appearances.map((appearance) => (
+              <FormControlLabel
+                key={appearance.value}
+                value={appearance.value}
+                control={<Radio />}
+                label={appearance.label}
+              />
+            ))}
+          </RadioGroup>
+        </FormControl>
+      )}
     </>
   )
 }

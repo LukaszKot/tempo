@@ -1,7 +1,7 @@
 # ADR-0008: Material UI for the web app's components and appearance
 
 **Date**: 2026-12-13
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-173
 

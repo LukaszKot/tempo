@@ -35,7 +35,7 @@ Several choices aren't settled by ADR-0001:
   - `.github/workflows/web.yml` builds and tests once, then uploads the built `dist/` with `Azure/static-web-apps-deploy` (`skip_app_build`). The site that's deployed is the one that was tested.
   - The deploy job signs in with the existing OIDC identity (Contributor on `rg-tempo`, with `main` and `pull_request` federated credentials). It reads the deployment token with `az staticwebapp secrets list` and masks it before using it. The token isn't stored in the repo or in GitHub settings.
   - Merges to `main` deploy to production. Same-repo PRs deploy to a preview environment, and a `close-preview` job removes it when the PR closes.
-  - Dependabot PRs don't deploy, because they can't use OIDC.
+  - Dependabot PRs and PRs from forks don't deploy, because they can't use OIDC.
 - **Before the app exists.** If `az staticwebapp show` doesn't find `stapp-tempo-web`, the deploy job writes a notice and ends successfully. This covers the PR that creates the app (Terraform applies only on merge), and a merge whose web deploy races the apply. Re-run the job once the apply is done.
 
 ## Alternatives Considered
@@ -73,4 +73,4 @@ Several choices aren't settled by ADR-0001:
 
 ### Risks
 - The Free tier allows 3 preview environments. Leftover environments from PRs closed without the `close-preview` job (for example, when Actions is down) can block new previews. Delete them in the portal or with `az staticwebapp environment delete`.
-- A PR from a fork gets no OIDC token, so its deploy job fails. The repo has a single contributor, so this is accepted for now.
+- PRs from forks get no preview, because the deploy job is skipped for them. The repo has a single contributor, so this is accepted for now.

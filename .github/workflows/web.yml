@@ -2,6 +2,7 @@ name: Web
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - "web/**"
       - ".github/workflows/web.yml"
@@ -16,6 +17,7 @@ permissions:
 
 jobs:
   build-test:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -56,3 +58,106 @@ jobs:
           name: playwright-report
           path: web/playwright-report
           retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 7
+
+  deploy:
+    needs: build-test
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: web-deploy-${{ github.event.pull_request.number || 'production' }}
+      cancel-in-progress: false
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SWA: stapp-tempo-web
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-dist
+          path: dist
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read deployment token
+        id: token
+        run: |
+          count="$(az staticwebapp list -g "$RG" --query "length([?name=='$SWA'])" -o tsv)"
+          if [ "$count" = "0" ]; then
+            echo "::notice::$SWA doesn't exist yet. The Terraform apply on merge to main creates it; re-run this job after that."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          token="$(az staticwebapp secrets list -g "$RG" -n "$SWA" --query properties.apiKey -o tsv)"
+          echo "::add-mask::$token"
+          echo "SWA_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - if: steps.token.outputs.found == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main
+
+  close-preview:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: web-deploy-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SWA: stapp-tempo-web
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read deployment token
+        id: token
+        run: |
+          count="$(az staticwebapp list -g "$RG" --query "length([?name=='$SWA'])" -o tsv)"
+          if [ "$count" = "0" ]; then
+            echo "::notice::$SWA doesn't exist, so there's no preview environment to close."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          token="$(az staticwebapp secrets list -g "$RG" -n "$SWA" --query properties.apiKey -o tsv)"
+          echo "::add-mask::$token"
+          echo "SWA_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - if: steps.token.outputs.found == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: close
+          app_location: dist

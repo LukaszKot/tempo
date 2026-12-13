@@ -21,8 +21,8 @@ Several choices aren't settled by ADR-0001:
 - **Tooling.**
   - The app is built with Vite, React and TypeScript, using npm, in `web/`. It's a client-only SPA, so there's no framework server.
   - Routing uses React Router in declarative mode: `/` (Timer), `/statistics` and `/settings`. `public/staticwebapp.config.json` falls back to `/index.html` so deep links load.
-  - Tests use Vitest with Testing Library for units, and Playwright (Chromium) for end-to-end tests against `vite preview`. The smoke test runs as a `desktop` project at 1280×800 and a `phone` project at 390×844.
-  - CI also runs ESLint and `prettier --check`, matching `dotnet format --verify-no-changes` on the API.
+  - Tests use Vitest (jsdom) for units, and Playwright (Chromium) for end-to-end tests against `vite preview`. The smoke test runs as a `desktop` project at 1280×800 and a `phone` project at 390×844.
+  - CI also runs oxlint, which is the Vite template's linter, and `prettier --check`, matching `dotnet format --verify-no-changes` on the API.
 - **Layout.** There's one `<nav>`. At 768px and wider it's a bar at the top. Narrower than that, a CSS media query turns it into a tab bar fixed to the bottom, padded for the safe area. Both layouts are the same markup.
 - **Appearance.**
   - The choice is System, Light or Dark. It's saved in `localStorage` under `tempo.appearance`, and any other stored value reads as System.

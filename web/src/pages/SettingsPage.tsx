@@ -1,10 +1,7 @@
-import FormControl from '@mui/material/FormControl'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import FormLabel from '@mui/material/FormLabel'
-import Radio from '@mui/material/Radio'
-import RadioGroup from '@mui/material/RadioGroup'
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useColorScheme } from '@mui/material/styles'
+import SegmentedControl from '../components/SegmentedControl'
 
 type Appearance = 'system' | 'light' | 'dark'
 
@@ -19,29 +16,34 @@ export default function SettingsPage() {
 
   return (
     <>
-      <Typography variant="h4" component="h1" gutterBottom>
+      <Typography variant="h1" sx={{ mb: 3 }}>
         Settings
       </Typography>
       {mode && (
-        <FormControl>
-          <FormLabel id="appearance-label">Appearance</FormLabel>
-          <RadioGroup
-            row
-            aria-labelledby="appearance-label"
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+            py: 2,
+            borderTop: 1,
+            borderBottom: 1,
+            borderColor: 'divider',
+          }}
+        >
+          <Typography id="appearance-label" component="span">
+            Appearance
+          </Typography>
+          <SegmentedControl
             name="appearance"
+            labelledBy="appearance-label"
+            options={appearances}
             value={mode}
-            onChange={(event) => setMode(event.target.value as Appearance)}
-          >
-            {appearances.map((appearance) => (
-              <FormControlLabel
-                key={appearance.value}
-                value={appearance.value}
-                control={<Radio />}
-                label={appearance.label}
-              />
-            ))}
-          </RadioGroup>
-        </FormControl>
+            onChange={setMode}
+          />
+        </Box>
       )}
     </>
   )

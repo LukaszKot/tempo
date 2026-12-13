@@ -17,13 +17,25 @@ This ADR supersedes ADR-0007's **Layout** and **Appearance** sections, and the V
 
 ## Decision
 
-- **Component library.** The web app uses `@mui/material` with Emotion, and `@mui/icons-material` imported per icon. The theme lives in `web/src/theme.ts`. It uses the system font stack instead of loading Roboto, to keep the UI quiet and avoid a web font. Beyond that it starts from MUI's defaults; visual design is left to later tickets.
+- **Component library.** The web app uses `@mui/material` with Emotion, and `@mui/icons-material` imported per icon. The theme lives in `web/src/theme.ts`.
+- **Visual tokens.** The spec's visual language asks for a minimal, unobtrusive UI: the system font stack, one accent for Sessions, a second hue for breaks, everything else neutral, and motion under 300 ms. The theme restyles MUI to match, so it doesn't look like stock Material:
+  - **Colour** (light / dark):
+    - `primary` is tomato, the Session accent (`#D93A30` / `#FF6B5E`), taken from the pomodoro itself;
+    - `secondary` is lagoon, the break hue (`#187A8C` / `#5CC4D6`), reserved for the timer;
+    - text is `#1D1F24` / `#ECEDEF`, with `#5F636B` / `#A0A4AC` for secondary text;
+    - backgrounds are `#F6F7F8` / `#1A1C20` with paper `#FFFFFF` / `#22252A`.
+
+    Every text colour meets WCAG AA on its background.
+  - **Type:** the system font stack, with no Roboto download. Page titles are 1.75rem, weight 600, slightly tightened. There's no uppercase: buttons use sentence case.
+  - **Motion and focus:** ripples are off, because they run about 550 ms. A 2px focus ring in the accent colour marks keyboard focus. The segmented control's 150 ms transition respects `prefers-reduced-motion`.
+  - **Chrome:** the top bar and the bottom tab bar are translucent, with a background blur and a hairline divider, echoing the iPhone app's system materials. The active section is the only coloured element in the chrome.
+  - **Choices between a few options** (starting with appearance) use a segmented control, the iOS idiom, built on real radio inputs so they keep radio semantics.
 - **Appearance.**
   - The theme has `colorSchemes` for light and dark and `cssVariables` with the `data` selector.
   - `ThemeProvider` keeps the System/Light/Dark mode in `localStorage` under `tempo.appearance` (the same key and values as before, so a stored choice carries over). `CssBaseline enableColorScheme` sets `color-scheme`.
   - Settings uses `useColorScheme()`. PA-180 syncs the choice through `ThemeProvider`'s `storageManager`, instead of rewriting the appearance code.
 - **Layout.**
-  - From MUI's `md` breakpoint (900px) up, an `AppBar` holds the navigation as link buttons. Below it, a fixed `BottomNavigation` shows icons and labels and leaves room for the safe area.
+  - From MUI's `md` breakpoint (900px) up, a sticky top bar holds the wordmark and the navigation as link buttons, aligned to the content column. Below it, a fixed `BottomNavigation` shows icons and labels and leaves room for the safe area.
   - `useMediaQuery` with `noSsr` picks one of the two at render time. This replaces ADR-0007's single `<nav>`: MUI's bar and bottom navigation are different components, so they can't be one element restyled by CSS.
   - Both render `<nav aria-label="Sections">`, so the smoke test checks the same thing either way.
 - **Links.** The theme makes `MuiButtonBase`'s `LinkComponent` a React Router `NavLink` (with `end`), as MUI's routing guide describes. A `Button` or `BottomNavigationAction` with an `href` therefore renders a real link with `aria-current="page"` when active, not `role="button"` or `role="tab"`.
@@ -54,7 +66,7 @@ This ADR supersedes ADR-0007's **Layout** and **Appearance** sections, and the V
 
 ### Negative
 - The production bundle grows to about 135 KB gzipped for the shell alone, most of it MUI and Emotion.
-- The web app looks Material by default, which is further from the iPhone app's native style. Making it look minimal is theme work for later tickets.
+- The look depends on overriding MUI's defaults in the theme. Components added later need checking against the tokens rather than taking Material's styling as is.
 - The navigation layout is chosen in JavaScript, not CSS.
 
 ### Risks

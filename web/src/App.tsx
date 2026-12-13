@@ -18,8 +18,8 @@ export default function App() {
         component="main"
         maxWidth="md"
         sx={{
-          py: 3,
-          pb: wide ? 3 : 'calc(56px + env(safe-area-inset-bottom) + 24px)',
+          pt: wide ? 5 : 4,
+          pb: wide ? 5 : 'calc(56px + env(safe-area-inset-bottom) + 32px)',
         }}
       >
         <Routes>

@@ -53,7 +53,7 @@ TaskHive solved the same registration problem in its ADR-0006 (PA-107), and this
   - It offers email with password, plus Apple.
   - It's created with `isSignUpAllowed = false`.
   - It isn't shared with any other app; TaskHive has its own flow in the same tenant.
-- **Apple is referenced, not managed.** The provider holds the Apple `.p8` secret, is shared by the whole tenant and is renewed by hand every six months (PA-498). So Tempo only puts its ID in the flow, from the GitHub Variable `EXTERNAL_ID_APPLE_PROVIDER_ID`.
+- **Apple is referenced, not managed.** The provider holds the Apple `.p8` secret, is shared by the whole tenant and is renewed by hand every six months (PA-498). So Tempo only puts its ID in the flow, from the GitHub Secret `EXTERNAL_ID_APPLE_PROVIDER_ID`.
 - **Onboarding a person:**
   - **Email:** the owner creates the user in the tenant, with an `emailAddress` identity and a password. This can be done in the portal or with Graph `POST /users`.
   - **Apple:**
@@ -73,7 +73,7 @@ TaskHive solved the same registration problem in its ADR-0006 (PA-107), and this
 - **Everything under `/api/v1`** requires an authenticated user with the `access_as_user` scope (403 without it). `/health` and the OpenAPI document stay anonymous.
 - **The first endpoint is `GET /api/v1/me`.** It returns the caller's `oid`, name and email from the token.
 - **Accounts are keyed on `oid`, never `sub`.** For Apple users, `sub` follows the Apple identity rather than the Entra user. With Hide My Email, the email is a private-relay address and the name can be `unknown`. Creating the Account record is PA-177.
-- **CORS** allows only the Static Web App's production origin, from `Cors:AllowedOrigins`.
+- **CORS** allows the Static Web App's production origin and `http://localhost:5173`, from `Cors:AllowedOrigins`. The localhost origin matches the SPA's local redirect URI; every request still needs a valid token.
 - **The tests** run the API in-process with `WebApplicationFactory`, against `mock-oauth2-server` started with Testcontainers, so they need no tenant. TaskHive runs its API image as a container instead. Tempo's API tests are already in-process, and the issuer is reachable from them at `localhost`.
 
 ### The web app signs in with MSAL
@@ -88,12 +88,12 @@ TaskHive solved the same registration problem in its ADR-0006 (PA-107), and this
 | Value | Where it comes from |
 |---|---|
 | Tenant ID, authority | Platform outputs, copied to the GitHub Variables `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` |
-| Apple provider ID | The GitHub Variable `EXTERNAL_ID_APPLE_PROVIDER_ID` (PA-175) |
+| Apple provider ID | The GitHub Secret `EXTERNAL_ID_APPLE_PROVIDER_ID` (PA-175) |
 | CI identity's client ID | The GitHub Secret `EXTERNAL_ID_CI_CLIENT_ID` |
 | API audience, CORS origin | Set on the container app by Terraform, from the resources it creates |
 | SPA client ID, API scope, API URL | Terraform outputs, copied to the GitHub Variables `AUTH_WEB_CLIENT_ID`, `AUTH_API_SCOPE` and `API_BASE_URL` for the web build |
 
-The web app's JavaScript carries the tenant ID, authority, SPA client ID and API URL anyway, so they're Variables, not Secrets.
+The web app's JavaScript carries the tenant ID, authority, SPA client ID and API URL anyway, so they're Variables, not Secrets, and the client ID and scope outputs aren't sensitive. The Apple provider ID and the CI identity's client ID ship nowhere, so they're Secrets, following the rule in `terraform.yml` that identifiers in public logs are masked.
 
 ## Alternatives Considered
 

@@ -43,8 +43,13 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Build
+      - name: Build for the smoke test
         run: npm run build
+        env:
+          VITE_AUTH_CLIENT_ID: 00000000-0000-0000-0000-000000000000
+          VITE_AUTH_AUTHORITY: https://login.example.test/smoke-test
+          VITE_API_SCOPE: api://smoke-test/access_as_user
+          VITE_API_BASE_URL: https://api.example.test
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
@@ -57,12 +62,6 @@ jobs:
         with:
           name: playwright-report
           path: web/playwright-report
-          retention-days: 7
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: web-dist
-          path: web/dist
           retention-days: 7
 
   deploy:
@@ -82,19 +81,58 @@ jobs:
     env:
       RG: ${{ vars.AZURE_RESOURCE_GROUP }}
       SWA: stapp-tempo-web
+      VITE_AUTH_CLIENT_ID: ${{ vars.AUTH_WEB_CLIENT_ID }}
+      VITE_AUTH_AUTHORITY: ${{ vars.EXTERNAL_ID_AUTHORITY }}${{ vars.EXTERNAL_ID_TENANT_ID }}
+      VITE_API_SCOPE: ${{ vars.AUTH_API_SCOPE }}
+      VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: web-dist
-          path: dist
+      - name: Check sign-in settings
+        id: settings
+        run: |
+          missing=""
+          [ -n "${{ vars.AUTH_WEB_CLIENT_ID }}" ] || missing="$missing AUTH_WEB_CLIENT_ID"
+          [ -n "${{ vars.AUTH_API_SCOPE }}" ] || missing="$missing AUTH_API_SCOPE"
+          [ -n "${{ vars.API_BASE_URL }}" ] || missing="$missing API_BASE_URL"
+          [ -n "${{ vars.EXTERNAL_ID_AUTHORITY }}" ] || missing="$missing EXTERNAL_ID_AUTHORITY"
+          [ -n "${{ vars.EXTERNAL_ID_TENANT_ID }}" ] || missing="$missing EXTERNAL_ID_TENANT_ID"
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          message="These GitHub Actions variables aren't set:$missing. See infra/README.md (External ID tenant)."
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "::error::$message"
+            exit 1
+          fi
+          echo "::notice::$message The preview isn't deployed."
+          echo "ready=false" >> "$GITHUB_OUTPUT"
 
-      - uses: azure/login@v3
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v7
+
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - if: steps.settings.outputs.ready == 'true'
+        name: Build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - if: steps.settings.outputs.ready == 'true'
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Read deployment token
+      - if: steps.settings.outputs.ready == 'true'
+        name: Read deployment token
         id: token
         run: |
           count="$(az staticwebapp list -g "$RG" --query "length([?name=='$SWA'])" -o tsv)"
@@ -114,7 +152,7 @@ jobs:
           azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: upload
-          app_location: dist
+          app_location: web/dist
           skip_app_build: true
           skip_api_build: true
           production_branch: main

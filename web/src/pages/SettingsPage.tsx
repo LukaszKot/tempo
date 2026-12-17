@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useColorScheme } from '@mui/material/styles'
+import AccountSetting from '../components/AccountSetting'
 import SegmentedControl from '../components/SegmentedControl'
 
 type Appearance = 'system' | 'light' | 'dark'
@@ -45,6 +46,7 @@ export default function SettingsPage() {
           />
         </Box>
       )}
+      <AccountSetting />
     </>
   )
 }

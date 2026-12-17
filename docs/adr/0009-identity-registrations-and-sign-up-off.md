@@ -1,7 +1,7 @@
 # ADR-0009: Identity: External ID app registrations in Terraform, sign-up off, JWT bearer API
 
 **Date**: 2026-12-17
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-176
 

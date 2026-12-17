@@ -87,13 +87,13 @@ TaskHive solved the same registration problem in its ADR-0006 (PA-107), and this
 
 | Value | Where it comes from |
 |---|---|
-| Tenant ID, authority | Platform outputs, copied to the GitHub Variables `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` |
+| Tenant ID, authority | Platform outputs, copied to the GitHub Secrets `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` |
 | Apple provider ID | The GitHub Secret `EXTERNAL_ID_APPLE_PROVIDER_ID` (PA-175) |
 | CI identity's client ID | The GitHub Secret `EXTERNAL_ID_CI_CLIENT_ID` |
 | API audience, CORS origin | Set on the container app by Terraform, from the resources it creates |
 | SPA client ID, API scope, API URL | Terraform outputs, copied to the GitHub Variables `AUTH_WEB_CLIENT_ID`, `AUTH_API_SCOPE` and `API_BASE_URL` for the web build |
 
-The web app's JavaScript carries the tenant ID, authority, SPA client ID and API URL anyway, so they're Variables, not Secrets, and the client ID and scope outputs aren't sensitive. The Apple provider ID and the CI identity's client ID ship nowhere, so they're Secrets, following the rule in `terraform.yml` that identifiers in public logs are masked.
+Following the rule in `terraform.yml` that identifiers in public logs are masked, the tenant ID, authority, Apple provider ID and CI identity's client ID are Secrets, and the matching Terraform variables are sensitive. The SPA client ID, API scope and API URL are Variables, and the client ID and scope outputs aren't sensitive: they come out of Terraform, and the web app's JavaScript carries them anyway.
 
 ## Alternatives Considered
 

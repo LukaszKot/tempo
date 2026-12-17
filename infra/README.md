@@ -33,13 +33,13 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `SQL_DATABASE_NAME` | Variable | `tempo_database_name` (platform `infra/main`) |
 | `EXTERNAL_ID_CI_CLIENT_ID` | Secret | None: `tempo-github-actions-identity`'s client ID, see [External ID tenant](#external-id-tenant) |
 | `EXTERNAL_ID_APPLE_PROVIDER_ID` | Secret | None: the tenant's Apple identity provider ID (PA-175) |
-| `EXTERNAL_ID_TENANT_ID` | Variable | `external_id_tenant_id` (platform `infra/main`) |
-| `EXTERNAL_ID_AUTHORITY` | Variable | `external_id_authority` (platform `infra/main`) |
+| `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
+| `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
 | `AUTH_WEB_CLIENT_ID` | Variable | This repo's `web_client_id` output, after its first apply |
 | `AUTH_API_SCOPE` | Variable | This repo's `api_scope` output, after its first apply |
 | `API_BASE_URL` | Variable | `https://` + this repo's `api_fqdn` output |
 
-The External ID values and the API URL are Variables, not Secrets, because the web app's JavaScript carries them anyway (ADR-0009).
+The tenant ID and authority are Secrets like the other identifiers. The web client ID, API scope and API URL are Variables, because they're Terraform outputs that the web app's JavaScript carries anyway (ADR-0009).
 
 The workflow sets the state key, `main.tfstate`.
 
@@ -127,7 +127,7 @@ The `azuread` and `msgraph` providers sign in to the tenant as `tempo-github-act
    - `Application.Read.All`
    - `DelegatedPermissionGrant.ReadWrite.All`
    - `EventListener.ReadWrite.All`
-4. Set its client ID as the `EXTERNAL_ID_CI_CLIENT_ID` secret, the Apple provider's ID as `EXTERNAL_ID_APPLE_PROVIDER_ID`, and platform's External ID outputs as the `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` variables.
+4. Set its client ID as the `EXTERNAL_ID_CI_CLIENT_ID` secret, the Apple provider's ID as `EXTERNAL_ID_APPLE_PROVIDER_ID`, and platform's External ID outputs as the `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` secrets.
 
 After the first apply, copy the `web_client_id` and `api_scope` outputs to `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE`, set `API_BASE_URL` to `https://<api_fqdn>`, and re-run the web workflow on `main`.
 

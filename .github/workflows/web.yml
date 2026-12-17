@@ -82,7 +82,7 @@ jobs:
       RG: ${{ vars.AZURE_RESOURCE_GROUP }}
       SWA: stapp-tempo-web
       VITE_AUTH_CLIENT_ID: ${{ vars.AUTH_WEB_CLIENT_ID }}
-      VITE_AUTH_AUTHORITY: ${{ vars.EXTERNAL_ID_AUTHORITY }}${{ vars.EXTERNAL_ID_TENANT_ID }}
+      VITE_AUTH_AUTHORITY: ${{ secrets.EXTERNAL_ID_AUTHORITY }}${{ secrets.EXTERNAL_ID_TENANT_ID }}
       VITE_API_SCOPE: ${{ vars.AUTH_API_SCOPE }}
       VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
     steps:
@@ -93,8 +93,8 @@ jobs:
           [ -n "${{ vars.AUTH_WEB_CLIENT_ID }}" ] || missing="$missing AUTH_WEB_CLIENT_ID"
           [ -n "${{ vars.AUTH_API_SCOPE }}" ] || missing="$missing AUTH_API_SCOPE"
           [ -n "${{ vars.API_BASE_URL }}" ] || missing="$missing API_BASE_URL"
-          [ -n "${{ vars.EXTERNAL_ID_AUTHORITY }}" ] || missing="$missing EXTERNAL_ID_AUTHORITY"
-          [ -n "${{ vars.EXTERNAL_ID_TENANT_ID }}" ] || missing="$missing EXTERNAL_ID_TENANT_ID"
+          [ -n "${{ secrets.EXTERNAL_ID_AUTHORITY }}" ] || missing="$missing EXTERNAL_ID_AUTHORITY"
+          [ -n "${{ secrets.EXTERNAL_ID_TENANT_ID }}" ] || missing="$missing EXTERNAL_ID_TENANT_ID"
           if [ -z "$missing" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
             exit 0

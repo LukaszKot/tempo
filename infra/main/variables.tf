@@ -20,13 +20,15 @@ variable "sql_database_name" {
 }
 
 variable "external_id_tenant_id" {
-  description = "The shared External ID tenant's ID, from platform's external_id_tenant_id output. Set from the EXTERNAL_ID_TENANT_ID GitHub Actions variable."
+  description = "The shared External ID tenant's ID, from platform's external_id_tenant_id output. Set from the EXTERNAL_ID_TENANT_ID GitHub Actions secret."
   type        = string
+  sensitive   = true
 }
 
 variable "external_id_authority" {
-  description = "The External ID authority, https://<tenant name>.ciamlogin.com/, from platform's external_id_authority output. Set from the EXTERNAL_ID_AUTHORITY GitHub Actions variable."
+  description = "The External ID authority, https://<tenant name>.ciamlogin.com/, from platform's external_id_authority output. Set from the EXTERNAL_ID_AUTHORITY GitHub Actions secret."
   type        = string
+  sensitive   = true
 }
 
 variable "external_id_ci_client_id" {

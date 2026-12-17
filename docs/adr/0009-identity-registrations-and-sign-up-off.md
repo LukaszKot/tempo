@@ -74,7 +74,7 @@ TaskHive solved the same registration problem in its ADR-0006 (PA-107), and this
 - **The first endpoint is `GET /api/v1/me`.** It returns the caller's `oid`, name and email from the token.
 - **Accounts are keyed on `oid`, never `sub`.** For Apple users, `sub` follows the Apple identity rather than the Entra user. With Hide My Email, the email is a private-relay address and the name can be `unknown`. Creating the Account record is PA-177.
 - **CORS** allows the Static Web App's production origin and `http://localhost:5173`, from `Cors:AllowedOrigins`. The localhost origin matches the SPA's local redirect URI; every request still needs a valid token.
-- **The tests** run the API in-process with `WebApplicationFactory`, against `mock-oauth2-server` started with Testcontainers, so they need no tenant. TaskHive runs its API image as a container instead. Tempo's API tests are already in-process, and the issuer is reachable from them at `localhost`.
+- **The tests** are in `Tempo.IntegrationTests`, as in TaskHive. Testcontainers starts `mock-oauth2-server` and the API image built from its Dockerfile on one Docker network, with the `Authentication__*` settings pointing at the mock issuer. They need no tenant. There's no SQL Server, because `/me` doesn't touch the database and the API starts without one.
 
 ### The web app signs in with MSAL
 

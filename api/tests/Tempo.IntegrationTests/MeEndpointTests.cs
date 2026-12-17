@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
-namespace Tempo.Api.Tests;
+namespace Tempo.IntegrationTests;
 
-public class MeEndpointTests(AuthenticatedApiFixture fixture) : IClassFixture<AuthenticatedApiFixture>
+public class MeEndpointTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 {
     [Fact]
     public async Task Without_a_token_returns_401()
@@ -39,9 +39,9 @@ public class MeEndpointTests(AuthenticatedApiFixture fixture) : IClassFixture<Au
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var me = await response.Content.ReadFromJsonAsync<Me>(TestContext.Current.CancellationToken);
-        Assert.Equal(AuthenticatedApiFixture.UserId, me!.Id);
-        Assert.Equal(AuthenticatedApiFixture.UserName, me.Name);
-        Assert.Equal(AuthenticatedApiFixture.UserEmail, me.Email);
+        Assert.Equal(ApiFixture.UserId, me!.Id);
+        Assert.Equal(ApiFixture.UserName, me.Name);
+        Assert.Equal(ApiFixture.UserEmail, me.Email);
     }
 
     [Fact]
@@ -49,14 +49,14 @@ public class MeEndpointTests(AuthenticatedApiFixture fixture) : IClassFixture<Au
     {
         using var client = fixture.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Options, "/api/v1/me");
-        request.Headers.Add("Origin", AuthenticatedApiFixture.AllowedOrigin);
+        request.Headers.Add("Origin", ApiFixture.AllowedOrigin);
         request.Headers.Add("Access-Control-Request-Method", "GET");
         request.Headers.Add("Access-Control-Request-Headers", "authorization");
 
         var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(
-            AuthenticatedApiFixture.AllowedOrigin,
+            ApiFixture.AllowedOrigin,
             Assert.Single(response.Headers.GetValues("Access-Control-Allow-Origin")));
     }
 

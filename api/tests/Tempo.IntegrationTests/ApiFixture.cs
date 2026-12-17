@@ -4,13 +4,12 @@ using System.Text.Json.Serialization;
 
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using DotNet.Testcontainers.Images;
+using DotNet.Testcontainers.Networks;
 
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
+namespace Tempo.IntegrationTests;
 
-namespace Tempo.Api.Tests;
-
-public sealed class AuthenticatedApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
+public sealed class ApiFixture : IAsyncLifetime
 {
     public const string Audience = "api://tempo-test";
     public const string AllowedOrigin = "https://web.example.test";
@@ -18,16 +17,34 @@ public sealed class AuthenticatedApiFixture : WebApplicationFactory<Program>, IA
     public const string UserName = "Ada Lovelace";
     public const string UserEmail = "ada@example.test";
 
+    private const string IssuerAlias = "issuer";
     private const int IssuerPort = 8080;
+    private const int ApiPort = 8080;
 
-    private readonly IContainer issuer = new ContainerBuilder("ghcr.io/navikt/mock-oauth2-server:8.0.1")
-        .WithPortBinding(IssuerPort, true)
-        .WithEnvironment("JSON_CONFIG", IssuerConfig())
-        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
-            r.ForPort(IssuerPort).ForPath("/default/.well-known/openid-configuration")))
-        .Build();
+    private readonly INetwork network;
+    private readonly IContainer issuer;
+    private readonly IFutureDockerImage apiImage;
+    private IContainer? api;
 
-    private string IssuerBaseAddress => $"http://{issuer.Hostname}:{issuer.GetMappedPublicPort(IssuerPort)}";
+    public ApiFixture()
+    {
+        network = new NetworkBuilder().Build();
+        issuer = new ContainerBuilder("ghcr.io/navikt/mock-oauth2-server:8.0.1")
+            .WithNetwork(network)
+            .WithNetworkAliases(IssuerAlias)
+            .WithPortBinding(IssuerPort, true)
+            .WithEnvironment("JSON_CONFIG", IssuerConfig())
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
+                r.ForPort(IssuerPort).ForPath("/default/.well-known/openid-configuration")))
+            .Build();
+        apiImage = new ImageFromDockerfileBuilder()
+            .WithDockerfileDirectory(CommonDirectoryPath.GetGitDirectory(), "api")
+            .WithDockerfile("src/Hosts/Tempo.Api/Dockerfile")
+            .Build();
+    }
+
+    public HttpClient CreateClient() =>
+        new() { BaseAddress = new Uri($"http://{api!.Hostname}:{api.GetMappedPublicPort(ApiPort)}") };
 
     public Task<string> ValidTokenAsync() => TokenAsync(TokenKind.Valid);
 
@@ -35,35 +52,54 @@ public sealed class AuthenticatedApiFixture : WebApplicationFactory<Program>, IA
 
     public Task<string> TokenForAnotherAudienceAsync() => TokenAsync(TokenKind.AnotherAudience);
 
-    public async ValueTask InitializeAsync() => await issuer.StartAsync();
-
-    public override async ValueTask DisposeAsync()
+    public async ValueTask InitializeAsync()
     {
-        await base.DisposeAsync();
-        await issuer.DisposeAsync();
+        await network.CreateAsync();
+        await Task.WhenAll(issuer.StartAsync(), apiImage.CreateAsync());
+
+        api = new ContainerBuilder(apiImage)
+            .WithNetwork(network)
+            .WithPortBinding(ApiPort, true)
+            .WithEnvironment("Authentication__Authority", $"http://{IssuerAlias}:{IssuerPort}/default")
+            .WithEnvironment("Authentication__Audience", Audience)
+            .WithEnvironment("Authentication__RequireHttpsMetadata", "false")
+            .WithEnvironment("Cors__AllowedOrigins__0", AllowedOrigin)
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
+                r.ForPort(ApiPort).ForPath("/health")))
+            .Build();
+        await api.StartAsync();
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    public async ValueTask DisposeAsync()
     {
-        builder.UseSetting("Authentication:Authority", $"{IssuerBaseAddress}/default");
-        builder.UseSetting("Authentication:Audience", Audience);
-        builder.UseSetting("Authentication:RequireHttpsMetadata", "false");
-        builder.UseSetting("Cors:AllowedOrigins:0", AllowedOrigin);
+        if (api is not null)
+        {
+            await api.DisposeAsync();
+        }
+
+        await issuer.DisposeAsync();
+        await apiImage.DisposeAsync();
+        await network.DisposeAsync();
     }
 
     private async Task<string> TokenAsync(string kind)
     {
         using var http = new HttpClient();
-        using var response = await http.PostAsync(
-            $"{IssuerBaseAddress}/default/token",
-            new FormUrlEncodedContent(new Dictionary<string, string>
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"http://{issuer.Hostname}:{issuer.GetMappedPublicPort(IssuerPort)}/default/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["grant_type"] = "client_credentials",
                 ["client_id"] = UserId,
                 ["client_secret"] = "test-secret",
                 ["scope"] = kind,
             }),
-            TestContext.Current.CancellationToken);
+        };
+        request.Headers.Host = $"{IssuerAlias}:{IssuerPort}";
+
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
         var token = await response.Content.ReadFromJsonAsync<TokenResponse>(TestContext.Current.CancellationToken);
 

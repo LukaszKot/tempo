@@ -14,3 +14,4 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 | [0006](0006-result-pattern.md) | Errors are Result values, not exceptions | accepted | 2026-12-09 | PA-179 |
 | [0007](0007-web-app-and-swa-deployment.md) | Web app tooling and Static Web Apps deployment | accepted | 2026-12-13 | PA-173 |
 | [0008](0008-material-ui-for-the-web-app.md) | Material UI for the web app's components and appearance | accepted | 2026-12-13 | PA-173 |
+| [0009](0009-identity-registrations-and-sign-up-off.md) | Identity: External ID app registrations in Terraform, sign-up off, JWT bearer API | proposed | 2026-12-17 | PA-176 |

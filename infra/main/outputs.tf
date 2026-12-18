@@ -53,3 +53,13 @@ output "ios_client_id" {
   description = "Client ID of tempo-ios, for PA-178."
   value       = azuread_application.ios.client_id
 }
+
+output "service_bus_namespace" {
+  description = "The Service Bus namespace's name."
+  value       = azurerm_servicebus_namespace.tempo.name
+}
+
+output "service_bus_queue_name" {
+  description = "The queue for module integration events."
+  value       = azurerm_servicebus_queue.integration_events.name
+}

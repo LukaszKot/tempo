@@ -42,7 +42,7 @@ Tempo owns one **Azure Service Bus namespace on the Basic tier**, with one queue
 
 ### Cost
 
-Basic has no base fee. It costs $0.05 per million operations (West Europe retail price).
+Basic has no base fee. It costs $0.05 per million operations (retail price in Poland Central, where `rg-tempo` and so the namespace are).
 
 - KEDA's checks come to about 86,000 a month, if they are billed at all.
 - The consumer receives only while a replica runs.

@@ -87,12 +87,39 @@ resource "azurerm_container_app" "api" {
         name  = "Cors__AllowedOrigins__1"
         value = "http://localhost:5173"
       }
+
+      env {
+        name  = "ServiceBus__FullyQualifiedNamespace"
+        value = "${azurerm_servicebus_namespace.tempo.name}.servicebus.windows.net"
+      }
+
+      env {
+        name  = "ServiceBus__QueueName"
+        value = azurerm_servicebus_queue.integration_events.name
+      }
+    }
+
+    http_scale_rule {
+      name                = "http"
+      concurrent_requests = "10"
+    }
+
+    custom_scale_rule {
+      name             = "integration-events"
+      custom_rule_type = "azure-servicebus"
+      identity_id      = azurerm_user_assigned_identity.api.id
+      metadata = {
+        namespace = azurerm_servicebus_namespace.tempo.name
+        queueName = azurerm_servicebus_queue.integration_events.name
+      }
     }
   }
 
   lifecycle {
     ignore_changes = [template[0].container[0].image]
   }
+
+  depends_on = [azurerm_role_assignment.api_integration_events]
 }
 
 # Runs EF Core migrations. CI starts it before each API rollout and rolls

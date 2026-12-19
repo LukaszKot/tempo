@@ -56,6 +56,8 @@ The workflow sets the state key, `main.tfstate`.
 | `api_scope` | The scope the clients request, `api://<api client ID>/access_as_user`. |
 | `web_client_id` | Client ID of `tempo-web`. |
 | `ios_client_id` | Client ID of `tempo-ios`, for PA-178. |
+| `service_bus_namespace` | Name of the Service Bus namespace, `sb-tempo-<suffix>`. |
+| `service_bus_queue_name` | The integration events queue, `integration-events`. |
 
 Non-sensitive outputs are visible in the `Terraform apply` step log of the merge-to-main run. Sensitive ones aren't, because the logs are public. To read an identity's client ID, use the portal or:
 
@@ -75,6 +77,10 @@ Both get `ConnectionStrings__Tempo`, which points at `sqldb-tempo` on platform's
 
 The API also gets `Authentication__Authority`, `Authentication__Audience` (`tempo-api`'s client ID) and CORS origins (the Static Web App's production origin, plus `http://localhost:5173` for local development) from `identity.tf`, so it accepts only access tokens issued for it by the External ID tenant (ADR-0009).
 
+The API also gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`. It has two scale rules (ADR-0010):
+- `http`: 10 concurrent requests. Container Apps drops its default HTTP rule once an app has any rule, so this one is explicit;
+- `integration-events`: KEDA `azure-servicebus` on the queue, authenticated as `id-tempo-api`.
+
 Terraform sets only the first image (`:latest`) and then ignores it. On every merge to `main`, the `deploy` job in `.github/workflows/api.yml`:
 1. points the job at the new `sha-<short>` migrations image, starts it and waits for the execution to succeed. If it fails, the deploy stops and the old API revision keeps serving (ADR-0003). The job's output is in its execution logs, not in CI;
 2. points the app at the new `sha-<short>` image;
@@ -83,6 +89,18 @@ Terraform sets only the first image (`:latest`) and then ignores it. On every me
 The first merge that changes both `infra/main` and the API can deploy before the Terraform apply has finished. If the migration step fails for that reason, re-run `deploy` once the apply is done.
 
 Images are public GHCR packages, so no registry credentials are needed. A new GHCR package starts private, so make it public after its first push.
+
+## Service Bus
+
+`service_bus.tf` creates the namespace `sb-tempo-<random suffix>` on the Basic tier and one queue, `integration-events`, for module integration events (ADR-0010).
+
+- **Access.** SAS is off (`local_auth_enabled = false`), so there are no keys or connection strings. `id-tempo-api` has three roles on the queue:
+  - Azure Service Bus Data Sender, to publish from the outbox;
+  - Azure Service Bus Data Receiver, to consume;
+  - Azure Service Bus Data Owner, because the KEDA scale rule reads the queue's message count, and that needs Manage rights.
+- **Resource provider.** The subscription must have `Microsoft.ServiceBus` registered. CI's identity is scoped to `rg-tempo` and can't register it. Check with `az provider show -n Microsoft.ServiceBus --query registrationState`.
+- **Messages keep the API running.** A message in the queue wakes the API within about 30 seconds and keeps a replica running until the message is completed or dead-lettered. Remove a stuck message in the portal: open the namespace, then **Service Bus Explorer**, then **Receive** in receive-and-delete mode. That needs a data role on the queue for your own account.
+- **Cost.** Basic has no base fee and costs $0.05 per million operations. Tempo's traffic is well under that.
 
 ## Static Web App
 

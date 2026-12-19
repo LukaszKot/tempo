@@ -14,6 +14,10 @@ terraform {
       source  = "microsoft/msgraph"
       version = ">= 0.6.0, < 0.7.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 
   # Partial config on purpose. The state account and container come from

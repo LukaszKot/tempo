@@ -7,12 +7,20 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.ServiceBus" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/BuildingBlocks/Tempo.Messaging/Tempo.Messaging.csproj" />
     <ProjectReference Include="../../src/Hosts/Tempo.Migrations/Tempo.Migrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Tempo.Messaging.Tests/TestModule/*.cs" LinkBase="TestModule" />
+    <None Update="servicebus-config.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

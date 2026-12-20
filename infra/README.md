@@ -77,7 +77,7 @@ Both get `ConnectionStrings__Tempo`, which points at `sqldb-tempo` on platform's
 
 The API also gets `Authentication__Authority`, `Authentication__Audience` (`tempo-api`'s client ID) and CORS origins (the Static Web App's production origin, plus `http://localhost:5173` for local development) from `identity.tf`, so it accepts only access tokens issued for it by the External ID tenant (ADR-0009).
 
-The API also gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`. It has two scale rules (ADR-0010):
+The API also gets `ServiceBus__FullyQualifiedNamespace` and `ServiceBus__QueueName` from `service_bus.tf`, and `ServiceBus__ClientId`, the client ID of `id-tempo-api`, which the outbox publisher and the consumer sign in as (ADR-0011). It has two scale rules (ADR-0010):
 - `http`: 10 concurrent requests. Container Apps drops its default HTTP rule once an app has any rule, so this one is explicit;
 - `integration-events`: KEDA `azure-servicebus` on the queue, authenticated as `id-tempo-api`.
 

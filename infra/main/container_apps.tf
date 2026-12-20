@@ -97,6 +97,11 @@ resource "azurerm_container_app" "api" {
         name  = "ServiceBus__QueueName"
         value = azurerm_servicebus_queue.integration_events.name
       }
+
+      env {
+        name  = "ServiceBus__ClientId"
+        value = azurerm_user_assigned_identity.api.client_id
+      }
     }
 
     http_scale_rule {

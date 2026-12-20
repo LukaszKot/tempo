@@ -26,9 +26,11 @@ public class OutboxTransactionTests(SqlServerFixture sqlServer) : IClassFixture<
     [Fact]
     public async Task A_failed_commit_saves_neither_the_change_nor_its_outbox_message()
     {
+        var failingCommit = new FailingCommitInterceptor();
         await using var services = await MessagingDatabase.CreateAsync(
             sqlServer,
-            options => options.AddInterceptors(new FailingCommitInterceptor()));
+            options => options.AddInterceptors(failingCommit));
+        failingCommit.Armed = true;
 
         await Assert.ThrowsAnyAsync<Exception>(() => services.SaveWidgetAsync(Guid.NewGuid(), Now));
 
@@ -38,11 +40,15 @@ public class OutboxTransactionTests(SqlServerFixture sqlServer) : IClassFixture<
 
     private sealed class FailingCommitInterceptor : DbTransactionInterceptor
     {
+        public bool Armed { get; set; }
+
         public override ValueTask<InterceptionResult> TransactionCommittingAsync(
             DbTransaction transaction,
             TransactionEventData eventData,
             InterceptionResult result,
             CancellationToken cancellationToken = default) =>
-            throw new InvalidOperationException("The commit failed.");
+            Armed
+                ? throw new InvalidOperationException("The commit failed.")
+                : base.TransactionCommittingAsync(transaction, eventData, result, cancellationToken);
     }
 }

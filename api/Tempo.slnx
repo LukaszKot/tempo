@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Tempo.Messaging/Tempo.Messaging.csproj" />
     <Project Path="src/BuildingBlocks/Tempo.SharedKernel/Tempo.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Hosts/">
@@ -18,6 +19,7 @@
     <Project Path="tests/Tempo.Api.Tests/Tempo.Api.Tests.csproj" />
     <Project Path="tests/Tempo.Architecture.Tests/Tempo.Architecture.Tests.csproj" />
     <Project Path="tests/Tempo.IntegrationTests/Tempo.IntegrationTests.csproj" />
+    <Project Path="tests/Tempo.Messaging.Tests/Tempo.Messaging.Tests.csproj" />
     <Project Path="tests/Tempo.SharedKernel.Tests/Tempo.SharedKernel.Tests.csproj" />
     <Project Path="tests/Tempo.Timer.Domain.Tests/Tempo.Timer.Domain.Tests.csproj" />
   </Folder>

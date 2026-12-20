@@ -9,6 +9,7 @@ namespace Tempo.Architecture.Tests;
 public class ModuleBoundaryTests
 {
     private const string SharedKernel = "Tempo.SharedKernel";
+    private const string Messaging = "Tempo.Messaging";
     private static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Contracts"];
 
     private static readonly string[] TempoAssemblies = Directory
@@ -42,6 +43,11 @@ public class ModuleBoundaryTests
 
     [Theory]
     [MemberData(nameof(Modules))]
+    public void Application_does_not_depend_on_Messaging(string module) =>
+        AssertNoDependency($"Tempo.{module}.Application", [Messaging]);
+
+    [Theory]
+    [MemberData(nameof(Modules))]
     public void Modules_reference_each_other_only_through_Contracts(string module)
     {
         var otherModulesInternals = ModuleAssemblies
@@ -56,6 +62,10 @@ public class ModuleBoundaryTests
     [Fact]
     public void SharedKernel_depends_on_no_module() =>
         AssertNoDependency(SharedKernel, TempoAssemblies.Except([SharedKernel]));
+
+    [Fact]
+    public void Messaging_depends_on_no_module() =>
+        AssertNoDependency(Messaging, ModuleAssemblies);
 
     private static string ModuleOf(string assemblyName) => assemblyName.Split('.')[1];
 

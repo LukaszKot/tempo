@@ -7,6 +7,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/Tempo.Messaging/Tempo.Messaging.csproj" />
     <ProjectReference Include="../../Modules/Timer/Tempo.Timer.Infrastructure/Tempo.Timer.Infrastructure.csproj" />
   </ItemGroup>
 

@@ -101,9 +101,9 @@ Without a queue name and a namespace or connection string, the publisher and con
 ### Negative
 - Delivery is eventually consistent. Defaults created by handlers can appear up to about 30 seconds plus a cold start after the change, longer if sending failed.
 - Every publishing or consuming module carries outbox or inbox tables and their migrations.
-- Nothing deletes sent outbox rows or old inbox rows yet. A follow-up ticket covers it.
+- Nothing deletes sent outbox rows or old inbox rows yet. PA-504 covers it.
 
 ### Risks
 - **A second replica** would double-send outbox rows. The inbox makes that harmless, but it costs operations. Row locking is needed before `max_replicas` goes above 1.
 - **A handler that always fails** keeps its message, and so a replica, alive for about 10 minutes before dead-lettering (ADR-0010). Abandoning instead would use up the 10 deliveries within seconds, so a short outage of anything a handler depends on would dead-letter the message.
-- **Outbox rows that never send**, such as a payload over Basic's 256 KB limit, are retried on every run. If 50 of them pile up, newer rows wait behind them. A follow-up ticket covers it with the cleanup.
+- **Outbox rows that never send**, such as a payload over Basic's 256 KB limit, are retried on every run. If 50 of them pile up, newer rows wait behind them. PA-504 covers it with the cleanup.

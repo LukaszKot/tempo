@@ -80,7 +80,7 @@ public class OutboxPublisherTests
         InMemoryTestModule.Create(services => services.AddSingleton<IMessageSender>(_sender));
 
     private static Task<int> PublishAsync(IServiceProvider services) =>
-        services.GetRequiredService<OutboxPublisher<TestDbContext>>().PublishPendingAsync(TestContext.Current.CancellationToken);
+        ActivatorUtilities.CreateInstance<OutboxPublisher<TestDbContext>>(services).PublishPendingAsync(TestContext.Current.CancellationToken);
 
     private static Task<List<OutboxMessage>> OutboxAsync(IServiceProvider services) =>
         services.QueryAsync(context => context.Set<OutboxMessage>().ToListAsync());

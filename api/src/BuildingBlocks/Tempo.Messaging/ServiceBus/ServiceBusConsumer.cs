@@ -57,7 +57,7 @@ internal sealed partial class ServiceBusConsumer(
                 await args.CompleteMessageAsync(message, args.CancellationToken);
                 break;
             case DispatchOutcome.Abandoned:
-                await args.AbandonMessageAsync(message, cancellationToken: args.CancellationToken);
+                LogLeftToLockExpiry(message.MessageId, message.DeliveryCount);
                 break;
             case DispatchOutcome.DeadLettered:
                 await args.DeadLetterMessageAsync(
@@ -68,6 +68,9 @@ internal sealed partial class ServiceBusConsumer(
                 break;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Message {MessageId} failed on delivery {DeliveryCount}; it is retried when its lock expires.")]
+    private partial void LogLeftToLockExpiry(string messageId, int deliveryCount);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The Service Bus processor for {EntityPath} reported an error from {ErrorSource}.")]
     private partial void LogProcessorError(Exception exception, string entityPath, string errorSource);

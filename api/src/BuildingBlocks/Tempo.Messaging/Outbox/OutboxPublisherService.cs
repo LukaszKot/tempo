@@ -21,7 +21,7 @@ internal sealed partial class OutboxPublisherService<TContext>(
             return;
         }
 
-        var publisher = services.GetRequiredService<OutboxPublisher<TContext>>();
+        var publisher = ActivatorUtilities.CreateInstance<OutboxPublisher<TContext>>(services);
         while (!stoppingToken.IsCancellationRequested)
         {
             var sent = 0;
@@ -29,7 +29,7 @@ internal sealed partial class OutboxPublisherService<TContext>(
             {
                 sent = await publisher.PublishPendingAsync(stoppingToken);
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
                 LogRunFailed(exception, typeof(TContext).Name);
             }

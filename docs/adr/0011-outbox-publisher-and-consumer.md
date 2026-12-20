@@ -56,7 +56,7 @@ The outcome for the message:
 | Case | Outcome |
 | --- | --- |
 | Every handler succeeded, or had already run | Completed |
-| A handler failed, or threw | Abandoned. Handlers that succeeded are skipped on the next delivery. After 10 deliveries Service Bus dead-letters it (ADR-0010). |
+| A handler failed, or threw | Left unsettled, so it's delivered again when its 1-minute lock expires. Handlers that succeeded are skipped then. After 10 deliveries, about 10 minutes, Service Bus dead-letters it (ADR-0010). |
 | No handler for the type | Completed and logged |
 | The payload, the message ID or the account ID can't be read | Dead-lettered at once |
 
@@ -105,4 +105,5 @@ Without a queue name and a namespace or connection string, the publisher and con
 
 ### Risks
 - **A second replica** would double-send outbox rows. The inbox makes that harmless, but it costs operations. Row locking is needed before `max_replicas` goes above 1.
-- **A handler that always fails** keeps its message, and so a replica, alive for 10 deliveries before dead-lettering (ADR-0010).
+- **A handler that always fails** keeps its message, and so a replica, alive for about 10 minutes before dead-lettering (ADR-0010). Abandoning instead would use up the 10 deliveries within seconds, so a short outage of anything a handler depends on would dead-letter the message.
+- **Outbox rows that never send**, such as a payload over Basic's 256 KB limit, are retried on every run. If 50 of them pile up, newer rows wait behind them. A follow-up ticket covers it with the cleanup.

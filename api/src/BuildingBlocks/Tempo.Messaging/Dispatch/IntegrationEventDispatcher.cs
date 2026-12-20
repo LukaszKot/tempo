@@ -85,7 +85,7 @@ public sealed partial class IntegrationEventDispatcher(
 
             return result.IsSuccess;
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogHandlerThrew(exception, handler.HandlerName, messageId);
             return false;

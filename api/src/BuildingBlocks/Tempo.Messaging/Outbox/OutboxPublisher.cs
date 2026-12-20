@@ -50,7 +50,7 @@ public sealed partial class OutboxPublisher<TContext>(
             await sender.SendAsync(message, cancellationToken);
             return true;
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogSendFailed(exception, message.Id, message.Type, typeof(TContext).Name);
             return false;

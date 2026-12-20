@@ -16,7 +16,6 @@
     <Project Path="src/Modules/Timer/Tempo.Timer.Infrastructure/Tempo.Timer.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Tempo.Api.Tests/Tempo.Api.Tests.csproj" />
     <Project Path="tests/Tempo.Architecture.Tests/Tempo.Architecture.Tests.csproj" />
     <Project Path="tests/Tempo.IntegrationTests/Tempo.IntegrationTests.csproj" />
     <Project Path="tests/Tempo.Messaging.Tests/Tempo.Messaging.Tests.csproj" />

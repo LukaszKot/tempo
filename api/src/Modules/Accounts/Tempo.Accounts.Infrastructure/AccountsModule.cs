@@ -27,7 +27,6 @@ public static class AccountsModule
             .UseOutbox<AccountsDbContext>(provider));
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<ProvisionAccount>();
-        services.AddSingleton<ProvisionedAccounts>();
 
         return services;
     }

@@ -64,7 +64,7 @@ The account is set in two places, and only from trusted sources:
 ### Provisioning
 
 1. `AccountFilter` sets the account, then calls Accounts' `ProvisionAccount` with `oid`, `email` and `name` from the token.
-2. `ProvisionAccount` skips ids this replica has already provisioned. Otherwise it inserts the account if it doesn't exist. A duplicate key from a concurrent first request counts as success.
+2. `ProvisionAccount` checks the database on every request and inserts the account if it doesn't exist. A duplicate key from a concurrent first request counts as success.
 3. The `Account` row and its outbox row commit together (ADR-0011).
 4. Settings and Sessions each handle `AccountCreatedEvent`. Settings adds the default settings. Sessions adds the three tags and thread 1. Each handler does nothing if its defaults already exist, on top of the inbox dedupe.
 
@@ -73,5 +73,5 @@ The account is set in two places, and only from trusted sources:
 - **Eventually consistent defaults:** an account's tags, thread and settings appear shortly after its first request, not within it. Clients must tolerate an empty list for a moment after the first sign-in. T14 and T20 can fall back to the spec defaults when settings aren't there yet.
 - **Isolation is enforced in one place per DbContext,** and the model test keeps it from being forgotten.
 - **`IgnoreQueryFilters()` is the only way around the filter.** It shouldn't appear in module code. Anything that legitimately needs it, such as cross-account housekeeping, gets its own ADR.
-- **The API needs the database on every `/api/v1` request,** at least once per account per replica. The integration tests now run the API image with SQL, migrations and Service Bus.
+- **The API needs the database on every `/api/v1` request:** one primary-key lookup to check that the account exists. A per-replica cache could skip it, but it was left out to keep things simple. The integration tests now run the API image with SQL, migrations and Service Bus.
 - **Cross-account tests:** later tickets add one row per new entity to the persistence isolation tests, and one case per endpoint to the API cross-account tests.

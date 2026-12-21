@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using Tempo.Accounts.Application;
 using Tempo.Accounts.Domain.Aggregates;
 using Tempo.Messaging;
 using Tempo.SharedKernel.Accounts;
@@ -8,7 +9,7 @@ using Tempo.SharedKernel.Domain.ValueObjects;
 namespace Tempo.Accounts.Infrastructure.Persistence;
 
 public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> options, AccountContext accountContext)
-    : DbContext(options)
+    : DbContext(options), IAccountsDbContext
 {
     public const string Schema = "accounts";
 

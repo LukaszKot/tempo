@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 using Tempo.Messaging;
+using Tempo.Settings.Application;
 using Tempo.Settings.Domain.Aggregates;
 using Tempo.Settings.Domain.ValueObjects;
 using Tempo.SharedKernel.Accounts;
@@ -10,7 +11,7 @@ using Tempo.SharedKernel.Domain.ValueObjects;
 namespace Tempo.Settings.Infrastructure.Persistence;
 
 public sealed class SettingsDbContext(DbContextOptions<SettingsDbContext> options, AccountContext accountContext)
-    : DbContext(options)
+    : DbContext(options), ISettingsDbContext
 {
     public const string Schema = "settings";
 

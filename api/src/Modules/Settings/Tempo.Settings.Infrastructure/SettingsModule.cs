@@ -9,6 +9,7 @@ using Tempo.Messaging;
 using Tempo.Settings.Application;
 using Tempo.Settings.Infrastructure.Persistence;
 using Tempo.SharedKernel.Accounts;
+using Tempo.SharedKernel.Persistence;
 
 namespace Tempo.Settings.Infrastructure;
 
@@ -22,7 +23,8 @@ public static class SettingsModule
             sql => sql
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, SettingsDbContext.Schema)
                 .EnableRetryOnFailure()));
-        services.AddScoped<ISettingsRepository, SettingsRepository>();
+        services.AddScoped<ISettingsDbContext>(provider => provider.GetRequiredService<SettingsDbContext>());
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<SettingsDbContext>());
         services.AddIntegrationEventHandler<AccountCreatedEvent, CreateDefaultSettings, SettingsDbContext>();
 
         return services;

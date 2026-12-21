@@ -8,6 +8,7 @@ using Tempo.Accounts.Application;
 using Tempo.Accounts.Infrastructure.Persistence;
 using Tempo.Messaging;
 using Tempo.SharedKernel.Accounts;
+using Tempo.SharedKernel.Persistence;
 
 namespace Tempo.Accounts.Infrastructure;
 
@@ -25,8 +26,8 @@ public static class AccountsModule
                     .MigrationsHistoryTable(HistoryRepository.DefaultTableName, AccountsDbContext.Schema)
                     .EnableRetryOnFailure())
             .UseOutbox<AccountsDbContext>(provider));
-        services.AddScoped<IAccountRepository, AccountRepository>();
-        services.AddScoped<ProvisionAccount>();
+        services.AddScoped<IAccountsDbContext>(provider => provider.GetRequiredService<AccountsDbContext>());
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AccountsDbContext>());
 
         return services;
     }

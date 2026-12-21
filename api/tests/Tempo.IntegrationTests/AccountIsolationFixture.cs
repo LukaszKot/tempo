@@ -1,13 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using Tempo.Accounts.Application;
+using Tempo.Accounts.Application.Commands;
 using Tempo.Accounts.Contracts;
 using Tempo.Sessions.Application;
-using Tempo.Sessions.Infrastructure.Persistence;
 using Tempo.Settings.Application;
-using Tempo.Settings.Infrastructure.Persistence;
 using Tempo.SharedKernel.Accounts;
 using Tempo.SharedKernel.Domain.ValueObjects;
+using Tempo.SharedKernel.Persistence;
 
 namespace Tempo.IntegrationTests;
 
@@ -38,12 +37,12 @@ public sealed class AccountIsolationFixture : IAsyncLifetime
         await AsAccountAsync(account, async services =>
         {
             await services.GetRequiredService<CreateDefaultSettings>().HandleAsync(accountCreated, TestContext.Current.CancellationToken);
-            return await services.GetRequiredService<SettingsDbContext>().SaveChangesAsync(TestContext.Current.CancellationToken);
+            return await SaveAsync(services);
         });
         await AsAccountAsync(account, async services =>
         {
             await services.GetRequiredService<CreateDefaultTagsAndThread>().HandleAsync(accountCreated, TestContext.Current.CancellationToken);
-            return await services.GetRequiredService<SessionsDbContext>().SaveChangesAsync(TestContext.Current.CancellationToken);
+            return await SaveAsync(services);
         });
     }
 
@@ -56,8 +55,9 @@ public sealed class AccountIsolationFixture : IAsyncLifetime
         {
             await AsAccountAsync(account, async services =>
             {
-                await services.GetRequiredService<ProvisionAccount>().HandleAsync(account, null, null, CancellationToken.None);
-                return 0;
+                await ActivatorUtilities.CreateInstance<ProvisionAccountHandler>(services)
+                    .Handle(new ProvisionAccountCommand(null, null), CancellationToken.None);
+                return await SaveAsync(services);
             });
             await HandleAccountCreatedAsync(account);
         }
@@ -71,5 +71,16 @@ public sealed class AccountIsolationFixture : IAsyncLifetime
         }
 
         await _sqlServer.DisposeAsync();
+    }
+
+    private static async Task<int> SaveAsync(IServiceProvider services)
+    {
+        var saved = 0;
+        foreach (var unit in services.GetServices<IUnitOfWork>())
+        {
+            saved += await unit.SaveChangesAsync();
+        }
+
+        return saved;
     }
 }

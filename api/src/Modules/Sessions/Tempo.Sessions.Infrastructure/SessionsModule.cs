@@ -9,6 +9,7 @@ using Tempo.Messaging;
 using Tempo.Sessions.Application;
 using Tempo.Sessions.Infrastructure.Persistence;
 using Tempo.SharedKernel.Accounts;
+using Tempo.SharedKernel.Persistence;
 
 namespace Tempo.Sessions.Infrastructure;
 
@@ -22,8 +23,8 @@ public static class SessionsModule
             sql => sql
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, SessionsDbContext.Schema)
                 .EnableRetryOnFailure()));
-        services.AddScoped<ITagRepository, TagRepository>();
-        services.AddScoped<IThreadRepository, ThreadRepository>();
+        services.AddScoped<ISessionsDbContext>(provider => provider.GetRequiredService<SessionsDbContext>());
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<SessionsDbContext>());
         services.AddIntegrationEventHandler<AccountCreatedEvent, CreateDefaultTagsAndThread, SessionsDbContext>();
 
         return services;

@@ -63,8 +63,9 @@ The account is set in two places, and only from trusted sources:
 
 ### Provisioning
 
-1. `AccountFilter` sets the account, then calls Accounts' `ProvisionAccount` with `oid`, `email` and `name` from the token.
-2. `ProvisionAccount` checks the database on every request and inserts the account if it doesn't exist. A duplicate key from a concurrent first request counts as success.
+1. `AccountFilter` sets the account from `oid`, then sends `ProvisionAccountCommand` with `email` and `name` from the token (ADR-0014).
+2. `ProvisionAccountHandler` checks the database on every request and adds the account if it doesn't exist. The unit of work saves it.
+   - A concurrent first request can lose the insert race. `AccountFilter` treats that duplicate key as success, clears the Accounts change tracker, and lets the request continue.
 3. The `Account` row and its outbox row commit together (ADR-0011).
 4. Settings and Sessions each handle `AccountCreatedEvent`. Settings adds the default settings. Sessions adds the three tags and thread 1. Each handler does nothing if its defaults already exist, on top of the inbox dedupe.
 

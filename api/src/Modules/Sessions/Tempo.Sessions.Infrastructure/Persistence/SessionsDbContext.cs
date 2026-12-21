@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using Tempo.Messaging;
+using Tempo.Sessions.Application;
 using Tempo.Sessions.Domain.Aggregates;
 using Tempo.Sessions.Domain.ValueObjects;
 using Tempo.SharedKernel.Accounts;
@@ -11,7 +12,7 @@ using Thread = Tempo.Sessions.Domain.Aggregates.Thread;
 namespace Tempo.Sessions.Infrastructure.Persistence;
 
 public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> options, AccountContext accountContext)
-    : DbContext(options)
+    : DbContext(options), ISessionsDbContext
 {
     public const string Schema = "sessions";
 

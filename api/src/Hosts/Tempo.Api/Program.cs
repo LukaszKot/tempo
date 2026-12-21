@@ -1,8 +1,13 @@
 using System.Security.Claims;
 
+using Mediator;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using Tempo.Accounts.Application.Commands;
+using Tempo.Accounts.Contracts;
 using Tempo.Accounts.Infrastructure;
+using Tempo.Api;
 using Tempo.Api.Filters;
 using Tempo.Messaging;
 using Tempo.Sessions.Infrastructure;
@@ -15,6 +20,12 @@ const string ApiScope = "access_as_user";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options => options.Filters.Add<AccountFilter>());
+builder.Services.AddMediator((MediatorOptions options) =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.Assemblies = [typeof(ProvisionAccountCommand), typeof(ProvisionAccountHandler)];
+    options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddTempoMessaging(builder.Configuration);

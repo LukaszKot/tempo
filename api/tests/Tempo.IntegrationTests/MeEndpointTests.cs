@@ -4,7 +4,8 @@ using System.Net.Http.Json;
 
 namespace Tempo.IntegrationTests;
 
-public class MeEndpointTests(ApiFixture fixture) : IClassFixture<ApiFixture>
+[Collection(ApiCollection.Name)]
+public class MeEndpointTests(ApiFixture fixture)
 {
     [Fact]
     public async Task Without_a_token_returns_401()
@@ -39,9 +40,9 @@ public class MeEndpointTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var me = await response.Content.ReadFromJsonAsync<Me>(TestContext.Current.CancellationToken);
-        Assert.Equal(ApiFixture.UserId, me!.Id);
-        Assert.Equal(ApiFixture.UserName, me.Name);
-        Assert.Equal(ApiFixture.UserEmail, me.Email);
+        Assert.Equal(ApiFixture.Ada.Id.ToString(), me!.Id);
+        Assert.Equal(ApiFixture.Ada.Name, me.Name);
+        Assert.Equal(ApiFixture.Ada.Email, me.Email);
     }
 
     [Fact]

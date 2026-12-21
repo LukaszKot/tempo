@@ -2,7 +2,8 @@ using Azure.Messaging.ServiceBus;
 
 namespace Tempo.IntegrationTests;
 
-public class ApiServiceBusConsumerTests(ApiWithServiceBusFixture fixture) : IClassFixture<ApiWithServiceBusFixture>
+[Collection(ApiCollection.Name)]
+public class ApiServiceBusConsumerTests(ApiFixture fixture)
 {
     private const string ProbeType = "tempo.probe";
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);

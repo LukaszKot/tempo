@@ -2,7 +2,10 @@ using System.Security.Claims;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using Tempo.Accounts.Infrastructure;
 using Tempo.Messaging;
+using Tempo.Sessions.Infrastructure;
+using Tempo.Settings.Infrastructure;
 using Tempo.Timer.Infrastructure;
 
 const string ApiUserPolicy = "ApiUser";
@@ -14,6 +17,9 @@ builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddTempoMessaging(builder.Configuration);
 builder.Services.AddTimerModule(builder.Configuration);
+builder.Services.AddAccountsModule(builder.Configuration);
+builder.Services.AddSettingsModule(builder.Configuration);
+builder.Services.AddSessionsModule(builder.Configuration);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

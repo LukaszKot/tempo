@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Tempo.Settings.Application/Tempo.Settings.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Tempo.Messaging/Tempo.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>

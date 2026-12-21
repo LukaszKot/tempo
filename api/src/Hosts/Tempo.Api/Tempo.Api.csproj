@@ -8,6 +8,9 @@
 
   <ItemGroup>
     <ProjectReference Include="../../BuildingBlocks/Tempo.Messaging/Tempo.Messaging.csproj" />
+    <ProjectReference Include="../../Modules/Accounts/Tempo.Accounts.Infrastructure/Tempo.Accounts.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Sessions/Tempo.Sessions.Infrastructure/Tempo.Sessions.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Settings/Tempo.Settings.Infrastructure/Tempo.Settings.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Timer/Tempo.Timer.Infrastructure/Tempo.Timer.Infrastructure.csproj" />
   </ItemGroup>
 

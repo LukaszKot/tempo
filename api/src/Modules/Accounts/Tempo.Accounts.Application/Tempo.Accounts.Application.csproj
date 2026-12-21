@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Tempo.Accounts.Domain/Tempo.Accounts.Domain.csproj" />
+    <ProjectReference Include="../Tempo.Accounts.Contracts/Tempo.Accounts.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

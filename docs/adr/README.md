@@ -18,3 +18,4 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 | [0010](0010-service-bus-integration-events.md) | Service Bus queue for module integration events | accepted | 2026-12-18 | PA-500 |
 | [0011](0011-outbox-publisher-and-consumer.md) | Outbox, publisher and in-API consumer for integration events | accepted | 2026-12-20 | PA-501 |
 | [0012](0012-accounts-and-isolation.md) | Accounts, account context and isolation | proposed | 2026-12-21 | PA-177 |
+| [0013](0013-controllers-for-api-endpoints.md) | Controllers for API endpoints | proposed | 2026-12-21 | PA-177 |

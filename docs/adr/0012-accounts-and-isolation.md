@@ -51,7 +51,7 @@ Each module follows Timer's layout: Domain, Application, Infrastructure and Cont
 
 The account is set in two places, and only from trusted sources:
 
-- **HTTP:** an endpoint filter on the `/api/v1` group reads `oid` from the validated token. A route, query string or body never sets the account.
+- **HTTP:** `AccountFilter`, an MVC action filter that runs for every API controller (ADR-0013), reads `oid` from the validated token. A route, query string or body never sets the account.
 - **Messages:** the dispatcher sets it from the message's `AccountId` property, as in ADR-0011.
 
 ### Query filters
@@ -63,7 +63,7 @@ The account is set in two places, and only from trusted sources:
 
 ### Provisioning
 
-1. The `/api/v1` endpoint filter sets the account, then calls Accounts' `ProvisionAccount` with `oid`, `email` and `name` from the token.
+1. `AccountFilter` sets the account, then calls Accounts' `ProvisionAccount` with `oid`, `email` and `name` from the token.
 2. `ProvisionAccount` skips ids this replica has already provisioned. Otherwise it inserts the account if it doesn't exist. A duplicate key from a concurrent first request counts as success.
 3. The `Account` row and its outbox row commit together (ADR-0011).
 4. Settings and Sessions each handle `AccountCreatedEvent`. Settings adds the default settings. Sessions adds the three tags and thread 1. Each handler does nothing if its defaults already exist, on top of the inbox dedupe.

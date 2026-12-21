@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 using Tempo.Accounts.Infrastructure;
+using Tempo.Api.Filters;
 using Tempo.Messaging;
 using Tempo.Sessions.Infrastructure;
 using Tempo.Settings.Infrastructure;
@@ -13,6 +14,7 @@ const string ApiScope = "access_as_user";
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers(options => options.Filters.Add<AccountFilter>());
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddTempoMessaging(builder.Configuration);
@@ -48,14 +50,6 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapOpenApi();
 
-var api = app.MapGroup("/api/v1")
-    .RequireAuthorization(ApiUserPolicy)
-    .AddEndpointFilter(AccountEndpointFilter.InvokeAsync);
-api.MapGet("/me", (ClaimsPrincipal user) => new Me(
-    user.FindFirstValue("oid")!,
-    user.FindFirstValue("name"),
-    user.FindFirstValue("email")));
+app.MapControllers().RequireAuthorization(ApiUserPolicy);
 
 app.Run();
-
-internal sealed record Me(string Id, string? Name, string? Email);

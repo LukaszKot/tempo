@@ -1,3 +1,4 @@
+using Tempo.Sessions.Domain.Errors;
 using Tempo.SharedKernel.Results;
 
 namespace Tempo.Sessions.Domain.ValueObjects;
@@ -8,5 +9,6 @@ public sealed record TagTitle
 
     public string Value { get; }
 
-    public static Result<TagTitle> Create(string? value) => throw new NotImplementedException();
+    public static Result<TagTitle> Create(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? SessionsErrors.EmptyTagTitle : new TagTitle(value.Trim());
 }

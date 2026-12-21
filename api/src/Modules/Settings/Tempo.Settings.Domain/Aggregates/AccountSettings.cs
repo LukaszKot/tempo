@@ -44,5 +44,14 @@ public sealed class AccountSettings : AggregateRoot<AccountId>
 
     public bool ProgressiveCycle { get; private set; }
 
-    public static AccountSettings CreateDefault(AccountId accountId) => throw new NotImplementedException();
+    public static AccountSettings CreateDefault(AccountId accountId) => new(
+        accountId,
+        PhaseDuration.Create(25).Value,
+        PhaseDuration.Create(5).Value,
+        PhaseDuration.Create(30).Value,
+        CycleLength.Create(4).Value,
+        autoStartBreaks: false,
+        autoStartSessions: false,
+        timerSync: false,
+        progressiveCycle: false);
 }

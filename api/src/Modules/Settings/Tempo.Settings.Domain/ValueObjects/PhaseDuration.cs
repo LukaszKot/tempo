@@ -1,3 +1,4 @@
+using Tempo.Settings.Domain.Errors;
 using Tempo.SharedKernel.Results;
 
 namespace Tempo.Settings.Domain.ValueObjects;
@@ -11,5 +12,6 @@ public sealed record PhaseDuration
 
     public int Minutes { get; }
 
-    public static Result<PhaseDuration> Create(int minutes) => throw new NotImplementedException();
+    public static Result<PhaseDuration> Create(int minutes) =>
+        minutes is >= MinMinutes and <= MaxMinutes ? new PhaseDuration(minutes) : SettingsErrors.PhaseDurationOutOfRange;
 }

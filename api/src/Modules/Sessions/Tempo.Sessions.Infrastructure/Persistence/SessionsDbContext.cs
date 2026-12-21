@@ -37,6 +37,7 @@ public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> option
                 .HasMaxLength(7)
                 .HasConversion(color => color.Value, value => TagColor.Create(value).Value);
             tag.HasIndex(t => t.AccountId);
+            tag.HasQueryFilter("Account", t => t.AccountId == CurrentAccountId);
             tag.Ignore(t => t.DomainEvents);
         });
         modelBuilder.Entity<Thread>(thread =>
@@ -50,6 +51,7 @@ public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> option
             thread.Property(t => t.Position)
                 .HasConversion(position => position.Value, value => ThreadPosition.Create(value).Value);
             thread.HasIndex(t => new { t.AccountId, t.Position }).IsUnique();
+            thread.HasQueryFilter("Account", t => t.AccountId == CurrentAccountId);
             thread.Ignore(t => t.DomainEvents);
         });
         modelBuilder.ApplyInbox();

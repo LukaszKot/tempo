@@ -28,6 +28,7 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
                 .ValueGeneratedNever();
             account.Property(a => a.Email).HasMaxLength(320);
             account.Property(a => a.DisplayName).HasMaxLength(256);
+            account.HasQueryFilter("Account", a => a.Id == CurrentAccountId);
             account.Ignore(a => a.DomainEvents);
         });
         modelBuilder.ApplyOutbox();

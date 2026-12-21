@@ -23,5 +23,13 @@ public sealed class Tag : AggregateRoot<TagId>
 
     public int Order { get; private set; }
 
-    public static IReadOnlyList<Tag> Defaults(AccountId accountId) => throw new NotImplementedException();
+    public static IReadOnlyList<Tag> Defaults(AccountId accountId) =>
+    [
+        Create(accountId, "Work", "#1E88E5", 0),
+        Create(accountId, "Personal", "#43A047", 1),
+        Create(accountId, "Study", "#FB8C00", 2),
+    ];
+
+    private static Tag Create(AccountId accountId, string title, string color, int order) =>
+        new(TagId.New(), accountId, TagTitle.Create(title).Value, TagColor.Create(color).Value, order);
 }

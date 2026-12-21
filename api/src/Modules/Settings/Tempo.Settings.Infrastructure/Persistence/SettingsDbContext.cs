@@ -34,6 +34,7 @@ public sealed class SettingsDbContext(DbContextOptions<SettingsDbContext> option
             settings.Property(s => s.LongBreakDuration).HasColumnName("LongBreakMinutes").HasConversion(Minutes());
             settings.Property(s => s.CycleLength)
                 .HasConversion(length => length.Value, value => CycleLength.Create(value).Value);
+            settings.HasQueryFilter("Account", s => s.Id == CurrentAccountId);
             settings.Ignore(s => s.DomainEvents);
         });
         modelBuilder.ApplyInbox();

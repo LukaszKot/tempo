@@ -1,3 +1,4 @@
+using Tempo.Sessions.Domain.Errors;
 using Tempo.SharedKernel.Results;
 
 namespace Tempo.Sessions.Domain.ValueObjects;
@@ -11,5 +12,6 @@ public sealed record ThreadPosition
 
     public int Value { get; }
 
-    public static Result<ThreadPosition> Create(int value) => throw new NotImplementedException();
+    public static Result<ThreadPosition> Create(int value) =>
+        value is >= Min and <= Max ? new ThreadPosition(value) : SessionsErrors.ThreadPositionOutOfRange;
 }

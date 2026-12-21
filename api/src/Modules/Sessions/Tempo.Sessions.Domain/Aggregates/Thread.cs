@@ -23,5 +23,6 @@ public sealed class Thread : AggregateRoot<ThreadId>
 
     public bool IsArchived { get; private set; }
 
-    public static Thread Default(AccountId accountId) => throw new NotImplementedException();
+    public static Thread Default(AccountId accountId) =>
+        new(ThreadId.New(), accountId, ThreadPosition.Create(ThreadPosition.Min).Value, name: null, isArchived: false);
 }

@@ -48,7 +48,9 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapOpenApi();
 
-var api = app.MapGroup("/api/v1").RequireAuthorization(ApiUserPolicy);
+var api = app.MapGroup("/api/v1")
+    .RequireAuthorization(ApiUserPolicy)
+    .AddEndpointFilter(AccountEndpointFilter.InvokeAsync);
 api.MapGet("/me", (ClaimsPrincipal user) => new Me(
     user.FindFirstValue("oid")!,
     user.FindFirstValue("name"),

@@ -1,7 +1,7 @@
 # ADR-0012: Accounts, account context and isolation
 
 **Date**: 2026-12-21
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-177
 
@@ -42,7 +42,7 @@ Each module follows Timer's layout: Domain, Application, Infrastructure and Cont
 - **Sessions**:
   - `Tag : AggregateRoot<TagId>` has `AccountId`, `TagTitle` (non-empty, trimmed), `TagColor` (`#RRGGBB`) and an order. Presets arrive with T14.
   - `Thread : AggregateRoot<ThreadId>` has `AccountId`, `ThreadPosition` (1–9), an optional name and an archived flag. Position is unique per account.
-  - The default tags, in order 0, 1 and 2, are **Work `#1E88E5`**, **Personal `#43A047`** and **Study `#FB8C00`**. The spec doesn't give colours, so these are proposed here.
+  - The default tags, in order 0, 1 and 2, are **Work `#1E88E5`**, **Personal `#43A047`** and **Study `#FB8C00`**. The spec doesn't give colours, so this ADR sets them.
   - The default thread is position 1, unnamed and not archived.
 
 ### Account context

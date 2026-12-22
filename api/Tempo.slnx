@@ -9,10 +9,32 @@
     <Project Path="src/Hosts/Tempo.Migrations/Tempo.Migrations.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Accounts/">
+    <Project Path="src/Modules/Accounts/Tempo.Accounts.Application/Tempo.Accounts.Application.csproj" />
+    <Project Path="src/Modules/Accounts/Tempo.Accounts.Contracts/Tempo.Accounts.Contracts.csproj" />
+    <Project Path="src/Modules/Accounts/Tempo.Accounts.Domain/Tempo.Accounts.Domain.csproj" />
+    <Project Path="src/Modules/Accounts/Tempo.Accounts.Domain.Tests/Tempo.Accounts.Domain.Tests.csproj" />
+    <Project Path="src/Modules/Accounts/Tempo.Accounts.Infrastructure/Tempo.Accounts.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Sessions/">
+    <Project Path="src/Modules/Sessions/Tempo.Sessions.Application/Tempo.Sessions.Application.csproj" />
+    <Project Path="src/Modules/Sessions/Tempo.Sessions.Contracts/Tempo.Sessions.Contracts.csproj" />
+    <Project Path="src/Modules/Sessions/Tempo.Sessions.Domain/Tempo.Sessions.Domain.csproj" />
+    <Project Path="src/Modules/Sessions/Tempo.Sessions.Domain.Tests/Tempo.Sessions.Domain.Tests.csproj" />
+    <Project Path="src/Modules/Sessions/Tempo.Sessions.Infrastructure/Tempo.Sessions.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Settings/">
+    <Project Path="src/Modules/Settings/Tempo.Settings.Application/Tempo.Settings.Application.csproj" />
+    <Project Path="src/Modules/Settings/Tempo.Settings.Contracts/Tempo.Settings.Contracts.csproj" />
+    <Project Path="src/Modules/Settings/Tempo.Settings.Domain/Tempo.Settings.Domain.csproj" />
+    <Project Path="src/Modules/Settings/Tempo.Settings.Domain.Tests/Tempo.Settings.Domain.Tests.csproj" />
+    <Project Path="src/Modules/Settings/Tempo.Settings.Infrastructure/Tempo.Settings.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Timer/">
     <Project Path="src/Modules/Timer/Tempo.Timer.Application/Tempo.Timer.Application.csproj" />
     <Project Path="src/Modules/Timer/Tempo.Timer.Contracts/Tempo.Timer.Contracts.csproj" />
     <Project Path="src/Modules/Timer/Tempo.Timer.Domain/Tempo.Timer.Domain.csproj" />
+    <Project Path="src/Modules/Timer/Tempo.Timer.Domain.Tests/Tempo.Timer.Domain.Tests.csproj" />
     <Project Path="src/Modules/Timer/Tempo.Timer.Infrastructure/Tempo.Timer.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -20,6 +42,5 @@
     <Project Path="tests/Tempo.IntegrationTests/Tempo.IntegrationTests.csproj" />
     <Project Path="tests/Tempo.Messaging.Tests/Tempo.Messaging.Tests.csproj" />
     <Project Path="tests/Tempo.SharedKernel.Tests/Tempo.SharedKernel.Tests.csproj" />
-    <Project Path="tests/Tempo.Timer.Domain.Tests/Tempo.Timer.Domain.Tests.csproj" />
   </Folder>
 </Solution>

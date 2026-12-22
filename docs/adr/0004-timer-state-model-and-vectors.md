@@ -71,7 +71,7 @@ Out of scope here, each with its own ticket: title, tag, presets, threads, inter
 
 ### Test vectors
 
-The vectors live in `spec/timer-vectors/`, one JSON file per topic, in the format described in its `README.md`. Each case gives the settings, a `given` status, one action with the time it happens (`at`), and the `then` status. A `tick` action observes the timer at `at`, applying any time-up transitions and reporting the remaining time. Field names and values match TimerStatus in the spec's data model. The .NET tests in `api/tests/Tempo.Timer.Domain.Tests` run every case; the web and iPhone clients will run the same files.
+The vectors live in `spec/timer-vectors/`, one JSON file per topic, in the format described in its `README.md`. Each case gives the settings, a `given` status, one action with the time it happens (`at`), and the `then` status. A `tick` action observes the timer at `at`, applying any time-up transitions and reporting the remaining time. Field names and values match TimerStatus in the spec's data model. The .NET tests in `api/src/Modules/Timer/Tempo.Timer.Domain.Tests` run every case; the web and iPhone clients will run the same files.
 
 ## Alternatives Considered
 

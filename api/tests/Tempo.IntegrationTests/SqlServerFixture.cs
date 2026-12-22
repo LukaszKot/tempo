@@ -1,4 +1,5 @@
 using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Images;
 using DotNet.Testcontainers.Networks;
 
@@ -46,6 +47,29 @@ public sealed class SqlServerFixture : IAsyncLifetime
             DataSource = $"{SqlServerAlias},{MsSqlBuilder.MsSqlPort}",
             InitialCatalog = database,
         }.ConnectionString;
+
+    public async Task<string> CreateMigratedDatabaseAsync(string name)
+    {
+        await using (var connection = new SqlConnection(ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var command = new SqlCommand($"CREATE DATABASE [{name}];", connection);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        await using var migrations = new ContainerBuilder(MigrationsImage)
+            .WithNetwork(network)
+            .WithEnvironment("ConnectionStrings__Tempo", NetworkConnectionString(name))
+            .Build();
+        await migrations.StartAsync();
+        if (await migrations.GetExitCodeAsync() != 0)
+        {
+            var (stdout, stderr) = await migrations.GetLogsAsync();
+            throw new InvalidOperationException($"The migrations image failed.\n{stdout}\n{stderr}");
+        }
+
+        return new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = name }.ConnectionString;
+    }
 
     public async ValueTask InitializeAsync()
     {

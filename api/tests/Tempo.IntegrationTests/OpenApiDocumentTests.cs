@@ -3,7 +3,8 @@ using System.Text.Json;
 
 namespace Tempo.IntegrationTests;
 
-public class OpenApiDocumentTests(ApiFixture fixture) : IClassFixture<ApiFixture>
+[Collection(ApiCollection.Name)]
+public class OpenApiDocumentTests(ApiFixture fixture)
 {
     [Fact]
     public async Task Get_openapi_document_returns_an_openapi_document()

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Tempo.Accounts.Domain/Tempo.Accounts.Domain.csproj" />
+    <ProjectReference Include="../Tempo.Accounts.Contracts/Tempo.Accounts.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

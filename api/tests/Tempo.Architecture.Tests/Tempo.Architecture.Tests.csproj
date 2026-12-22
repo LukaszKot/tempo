@@ -13,6 +13,9 @@
   <ItemGroup>
     <ProjectReference Include="../../src/BuildingBlocks/Tempo.Messaging/Tempo.Messaging.csproj" />
     <ProjectReference Include="../../src/BuildingBlocks/Tempo.SharedKernel/Tempo.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/Modules/Accounts/Tempo.Accounts.Infrastructure/Tempo.Accounts.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/Sessions/Tempo.Sessions.Infrastructure/Tempo.Sessions.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/Settings/Tempo.Settings.Infrastructure/Tempo.Settings.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/Timer/Tempo.Timer.Infrastructure/Tempo.Timer.Infrastructure.csproj" />
   </ItemGroup>
 

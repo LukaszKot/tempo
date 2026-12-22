@@ -1,8 +1,17 @@
 using System.Security.Claims;
 
+using Mediator;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using Tempo.Accounts.Application.Commands;
+using Tempo.Accounts.Contracts;
+using Tempo.Accounts.Infrastructure;
+using Tempo.Api;
+using Tempo.Api.Filters;
 using Tempo.Messaging;
+using Tempo.Sessions.Infrastructure;
+using Tempo.Settings.Infrastructure;
 using Tempo.Timer.Infrastructure;
 
 const string ApiUserPolicy = "ApiUser";
@@ -10,10 +19,20 @@ const string ApiScope = "access_as_user";
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers(options => options.Filters.Add<AccountFilter>());
+builder.Services.AddMediator((MediatorOptions options) =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.Assemblies = [typeof(ProvisionAccountCommand), typeof(ProvisionAccountHandler)];
+    options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddTempoMessaging(builder.Configuration);
 builder.Services.AddTimerModule(builder.Configuration);
+builder.Services.AddAccountsModule(builder.Configuration);
+builder.Services.AddSettingsModule(builder.Configuration);
+builder.Services.AddSessionsModule(builder.Configuration);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -42,12 +61,6 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapOpenApi();
 
-var api = app.MapGroup("/api/v1").RequireAuthorization(ApiUserPolicy);
-api.MapGet("/me", (ClaimsPrincipal user) => new Me(
-    user.FindFirstValue("oid")!,
-    user.FindFirstValue("name"),
-    user.FindFirstValue("email")));
+app.MapControllers().RequireAuthorization(ApiUserPolicy);
 
 app.Run();
-
-internal sealed record Me(string Id, string? Name, string? Email);

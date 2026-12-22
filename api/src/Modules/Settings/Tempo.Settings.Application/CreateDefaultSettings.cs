@@ -18,14 +18,7 @@ public sealed class CreateDefaultSettings(ISettingsDbContext db, AccountContext 
             return Result.Success();
         }
 
-        var settings = AccountSettings.CreateDefault(account.Id);
-        if (settings.IsFailure)
-        {
-            return settings;
-        }
-
-        db.Settings.Add(settings.Value);
-
-        return Result.Success();
+        return AccountSettings.CreateDefault(account.Id)
+            .OnSuccess(settings => { db.Settings.Add(settings); });
     }
 }

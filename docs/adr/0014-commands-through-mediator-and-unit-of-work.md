@@ -21,6 +21,11 @@ TaskHive solved this with commands dispatched through Mediator and a pipeline be
 - The host lists each module's Contracts and Application assemblies in `AddMediator`.
 - **Controllers and filters depend on `ISender`,** not on handlers.
 
+### Chaining results
+
+- **Handlers chain steps with `OnSuccess`** (`Tempo.SharedKernel/Results/ResultExtensions`), as in TaskHive. It runs the next step only on success, and otherwise carries the first error through.
+- It has two overloads: an action, which keeps the result, and a step that returns another `Result<T>`. More are added when a handler needs them.
+
 ### Data access
 
 - **Each module's Application project defines `I<Module>DbContext : IUnitOfWork`** with its `DbSet`s. Handlers query and add through it; there are no repositories.

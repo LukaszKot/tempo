@@ -1,6 +1,7 @@
 using Tempo.Sessions.Domain.ValueObjects;
 using Tempo.SharedKernel.Domain;
 using Tempo.SharedKernel.Domain.ValueObjects;
+using Tempo.SharedKernel.Results;
 
 namespace Tempo.Sessions.Domain.Aggregates;
 
@@ -23,6 +24,16 @@ public sealed class Thread : AggregateRoot<ThreadId>
 
     public bool IsArchived { get; private set; }
 
-    public static Thread Default(AccountId accountId) =>
-        new(ThreadId.New(), accountId, ThreadPosition.Create(ThreadPosition.Min).Value, name: null, isArchived: false);
+    public static Result<Thread> Create(AccountId accountId, int position, string? name)
+    {
+        var threadPosition = ThreadPosition.Create(position);
+        if (threadPosition.IsFailure)
+        {
+            return threadPosition.Error;
+        }
+
+        return new Thread(ThreadId.New(), accountId, threadPosition.Value, name, isArchived: false);
+    }
+
+    public static Result<Thread> Default(AccountId accountId) => Create(accountId, ThreadPosition.Min, name: null);
 }

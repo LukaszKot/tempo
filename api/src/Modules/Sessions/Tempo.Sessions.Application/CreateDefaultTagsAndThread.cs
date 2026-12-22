@@ -20,8 +20,20 @@ public sealed class CreateDefaultTagsAndThread(ISessionsDbContext db, AccountCon
             return Result.Success();
         }
 
-        db.Tags.AddRange(Tag.Defaults(account.Id));
-        db.Threads.Add(Thread.Default(account.Id));
+        var tags = Tag.Defaults(account.Id);
+        if (tags.IsFailure)
+        {
+            return tags;
+        }
+
+        var thread = Thread.Default(account.Id);
+        if (thread.IsFailure)
+        {
+            return thread;
+        }
+
+        db.Tags.AddRange(tags.Value);
+        db.Threads.Add(thread.Value);
 
         return Result.Success();
     }

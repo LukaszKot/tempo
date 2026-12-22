@@ -13,10 +13,18 @@ public sealed class CreateDefaultSettings(ISettingsDbContext db, AccountContext 
 {
     public async Task<Result> HandleAsync(AccountCreatedEvent integrationEvent, CancellationToken cancellationToken)
     {
-        if (!await db.Settings.AnyAsync(cancellationToken))
+        if (await db.Settings.AnyAsync(cancellationToken))
         {
-            db.Settings.Add(AccountSettings.CreateDefault(account.Id));
+            return Result.Success();
         }
+
+        var settings = AccountSettings.CreateDefault(account.Id);
+        if (settings.IsFailure)
+        {
+            return settings;
+        }
+
+        db.Settings.Add(settings.Value);
 
         return Result.Success();
     }

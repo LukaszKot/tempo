@@ -12,7 +12,7 @@ public class DefaultsTests
     [Fact]
     public void The_default_tags_are_Work_Personal_and_Study()
     {
-        var tags = Tag.Defaults(AccountId);
+        var tags = Tag.Defaults(AccountId).Value;
 
         Assert.Equal(
             [("Work", "#1E88E5", 0), ("Personal", "#43A047", 1), ("Study", "#FB8C00", 2)],
@@ -24,7 +24,7 @@ public class DefaultsTests
     [Fact]
     public void The_default_thread_is_thread_1_unnamed_and_active()
     {
-        var thread = Thread.Default(AccountId);
+        var thread = Thread.Default(AccountId).Value;
 
         Assert.Equal(AccountId, thread.AccountId);
         Assert.Equal(1, thread.Position.Value);

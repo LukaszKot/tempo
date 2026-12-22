@@ -1,6 +1,7 @@
 using Tempo.Settings.Domain.ValueObjects;
 using Tempo.SharedKernel.Domain;
 using Tempo.SharedKernel.Domain.ValueObjects;
+using Tempo.SharedKernel.Results;
 
 namespace Tempo.Settings.Domain.Aggregates;
 
@@ -44,12 +45,59 @@ public sealed class AccountSettings : AggregateRoot<AccountId>
 
     public bool ProgressiveCycle { get; private set; }
 
-    public static AccountSettings CreateDefault(AccountId accountId) => new(
+    public static Result<AccountSettings> Create(
+        AccountId accountId,
+        int sessionMinutes,
+        int shortBreakMinutes,
+        int longBreakMinutes,
+        int cycleLength,
+        bool autoStartBreaks,
+        bool autoStartSessions,
+        bool timerSync,
+        bool progressiveCycle)
+    {
+        var session = PhaseDuration.Create(sessionMinutes);
+        if (session.IsFailure)
+        {
+            return session.Error;
+        }
+
+        var shortBreak = PhaseDuration.Create(shortBreakMinutes);
+        if (shortBreak.IsFailure)
+        {
+            return shortBreak.Error;
+        }
+
+        var longBreak = PhaseDuration.Create(longBreakMinutes);
+        if (longBreak.IsFailure)
+        {
+            return longBreak.Error;
+        }
+
+        var cycle = CycleLength.Create(cycleLength);
+        if (cycle.IsFailure)
+        {
+            return cycle.Error;
+        }
+
+        return new AccountSettings(
+            accountId,
+            session.Value,
+            shortBreak.Value,
+            longBreak.Value,
+            cycle.Value,
+            autoStartBreaks,
+            autoStartSessions,
+            timerSync,
+            progressiveCycle);
+    }
+
+    public static Result<AccountSettings> CreateDefault(AccountId accountId) => Create(
         accountId,
-        PhaseDuration.Create(25).Value,
-        PhaseDuration.Create(5).Value,
-        PhaseDuration.Create(30).Value,
-        CycleLength.Create(4).Value,
+        sessionMinutes: 25,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 30,
+        cycleLength: 4,
         autoStartBreaks: false,
         autoStartSessions: false,
         timerSync: false,

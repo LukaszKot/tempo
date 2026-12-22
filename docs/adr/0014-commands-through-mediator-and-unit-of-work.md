@@ -24,7 +24,9 @@ TaskHive solved this with commands dispatched through Mediator and a pipeline be
 ### Chaining results
 
 - **Handlers and domain factories chain steps with `OnSuccess`** (`Tempo.SharedKernel/Results/ResultExtensions`), as in TaskHive. It runs the next step only on success, and otherwise carries the first error through.
-- It has three overloads: an action, which keeps the result; a map to a plain value; and a step that returns another `Result<T>`. More are added when they are needed.
+- **`OnSuccess` is for dependent steps,** where each one needs the previous step's value. A step can be an action, which keeps the result; a map to a plain value; or a call that returns another `Result<T>`.
+- **`Result.Combine(a, b, ...)` is for independent results** that are all needed at the end. It succeeds when every result succeeds, and `OnSuccess` then uses their values. `Tag.Create` combines the title and the colour this way.
+- **Several failures become one `Error`** (ADR-0006): the first failure's code, with every distinct message joined, as in TaskHive. People see everything that's wrong, but clients can match only on the first code.
 - Code that acts on the failure itself, such as the dispatcher or `UnitOfWorkBehavior`, checks `IsFailure` instead.
 
 ### Data access

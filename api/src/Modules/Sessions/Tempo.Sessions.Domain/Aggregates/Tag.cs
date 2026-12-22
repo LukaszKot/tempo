@@ -24,14 +24,22 @@ public sealed class Tag : AggregateRoot<TagId>
 
     public int Order { get; private set; }
 
-    public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order) =>
-        TagTitle.Create(title).OnSuccess(tagTitle =>
-            TagColor.Create(color).OnSuccess(tagColor =>
-                new Tag(TagId.New(), accountId, tagTitle, tagColor, order)));
+    public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order)
+    {
+        var tagTitle = TagTitle.Create(title);
+        var tagColor = TagColor.Create(color);
 
-    public static Result<IReadOnlyList<Tag>> Defaults(AccountId accountId) =>
-        Create(accountId, "Work", "#1E88E5", 0).OnSuccess(work =>
-            Create(accountId, "Personal", "#43A047", 1).OnSuccess(personal =>
-                Create(accountId, "Study", "#FB8C00", 2).OnSuccess(study =>
-                    (IReadOnlyList<Tag>)[work, personal, study])));
+        return Result.Combine(tagTitle, tagColor)
+            .OnSuccess(() => new Tag(TagId.New(), accountId, tagTitle.Value, tagColor.Value, order));
+    }
+
+    public static Result<IReadOnlyList<Tag>> Defaults(AccountId accountId)
+    {
+        var work = Create(accountId, "Work", "#1E88E5", 0);
+        var personal = Create(accountId, "Personal", "#43A047", 1);
+        var study = Create(accountId, "Study", "#FB8C00", 2);
+
+        return Result.Combine(work, personal, study)
+            .OnSuccess(() => (IReadOnlyList<Tag>)[work.Value, personal.Value, study.Value]);
+    }
 }

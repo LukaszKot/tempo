@@ -55,6 +55,43 @@ public class ResultExtensionsTests
         Assert.Equal(Failure, result.Error);
     }
 
+    [Fact]
+    public void Combined_successes_run_the_next_step()
+    {
+        Result<int> number = 42;
+        Result<string> text = "tags";
+        var calls = 0;
+
+        var combined = Result.Combine(number, text);
+
+        Assert.Equal("42 tags", combined.OnSuccess(() => $"{number.Value} {text.Value}").Value);
+        Assert.True(combined.OnSuccess(() => { calls++; }).IsSuccess);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public void A_combined_failure_skips_the_next_step()
+    {
+        Result<int> number = 42;
+        var calls = 0;
+
+        var combined = Result.Combine(number, Fail());
+
+        Assert.Equal(Failure, combined.OnSuccess(() => { calls++; }).Error);
+        Assert.Equal(Failure, combined.OnSuccess(() => ++calls).Error);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void Combined_failures_keep_the_first_code_and_every_distinct_message()
+    {
+        var other = new Error("test.other", "Something else failed.");
+
+        var combined = Result.Combine(Fail(), Result.Failure(other), Fail());
+
+        Assert.Equal(new Error("test.failure", "Something failed. Something else failed."), combined.Error);
+    }
+
     private static Result<string> ToText(int value) => $"#{value}";
 
     private static Result<string> Fail() => Failure;

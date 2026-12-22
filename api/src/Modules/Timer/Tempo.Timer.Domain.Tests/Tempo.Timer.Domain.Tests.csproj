@@ -10,11 +10,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Modules/Timer/Tempo.Timer.Domain/Tempo.Timer.Domain.csproj" />
+    <ProjectReference Include="../Tempo.Timer.Domain/Tempo.Timer.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="../../../spec/timer-vectors/*.json" LinkBase="timer-vectors" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../../../spec/timer-vectors/*.json" LinkBase="timer-vectors" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

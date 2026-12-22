@@ -1,6 +1,6 @@
 # Timer test vectors
 
-Language-neutral cases for the timer rules (ADR-0001, ADR-0004). The .NET domain (`api/tests/Tempo.Timer.Domain.Tests`) runs every case, and the web and iPhone clients run the same files. A rule change updates the vectors and all three implementations in the same PR.
+Language-neutral cases for the timer rules (ADR-0001, ADR-0004). The .NET domain (`api/src/Modules/Timer/Tempo.Timer.Domain.Tests`) runs every case, and the web and iPhone clients run the same files. A rule change updates the vectors and all three implementations in the same PR.
 
 Each `*.json` file holds one topic:
 

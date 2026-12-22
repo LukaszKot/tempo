@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Modules/Sessions/Tempo.Sessions.Domain/Tempo.Sessions.Domain.csproj" />
+    <ProjectReference Include="../Tempo.Settings.Domain/Tempo.Settings.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

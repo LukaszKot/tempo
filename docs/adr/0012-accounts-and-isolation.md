@@ -25,7 +25,7 @@ This ADR adds to ADR-0002's module table, rather than editing it:
 | Settings | `settings` | `AccountSettings`, one per account |
 | Sessions | `sessions` | `Tag` and `Thread`, plus `Session` later (T20) |
 
-Each module follows Timer's layout: Domain, Application, Infrastructure and Contracts projects, its own DbContext, schema and migrations history table (ADR-0003).
+Each module follows Timer's layout: Domain, Application, Infrastructure and Contracts projects, its own DbContext, schema and migrations history table (ADR-0003). A module's domain tests sit next to its Domain project, as `Tempo.<Module>.Domain.Tests`. Tests that span modules stay in `api/tests`.
 
 ### Domain model
 

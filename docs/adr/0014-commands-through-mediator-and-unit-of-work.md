@@ -23,8 +23,9 @@ TaskHive solved this with commands dispatched through Mediator and a pipeline be
 
 ### Chaining results
 
-- **Handlers chain steps with `OnSuccess`** (`Tempo.SharedKernel/Results/ResultExtensions`), as in TaskHive. It runs the next step only on success, and otherwise carries the first error through.
-- It has two overloads: an action, which keeps the result, and a step that returns another `Result<T>`. More are added when a handler needs them.
+- **Handlers and domain factories chain steps with `OnSuccess`** (`Tempo.SharedKernel/Results/ResultExtensions`), as in TaskHive. It runs the next step only on success, and otherwise carries the first error through.
+- It has three overloads: an action, which keeps the result; a map to a plain value; and a step that returns another `Result<T>`. More are added when they are needed.
+- Code that acts on the failure itself, such as the dispatcher or `UnitOfWorkBehavior`, checks `IsFailure` instead.
 
 ### Data access
 

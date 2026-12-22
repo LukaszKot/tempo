@@ -24,37 +24,14 @@ public sealed class Tag : AggregateRoot<TagId>
 
     public int Order { get; private set; }
 
-    public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order)
-    {
-        var tagTitle = TagTitle.Create(title);
-        if (tagTitle.IsFailure)
-        {
-            return tagTitle.Error;
-        }
+    public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order) =>
+        TagTitle.Create(title).OnSuccess(tagTitle =>
+            TagColor.Create(color).OnSuccess(tagColor =>
+                new Tag(TagId.New(), accountId, tagTitle, tagColor, order)));
 
-        var tagColor = TagColor.Create(color);
-        if (tagColor.IsFailure)
-        {
-            return tagColor.Error;
-        }
-
-        return new Tag(TagId.New(), accountId, tagTitle.Value, tagColor.Value, order);
-    }
-
-    public static Result<IReadOnlyList<Tag>> Defaults(AccountId accountId)
-    {
-        List<Tag> tags = [];
-        foreach (var (title, color, order) in new[] { ("Work", "#1E88E5", 0), ("Personal", "#43A047", 1), ("Study", "#FB8C00", 2) })
-        {
-            var tag = Create(accountId, title, color, order);
-            if (tag.IsFailure)
-            {
-                return tag.Error;
-            }
-
-            tags.Add(tag.Value);
-        }
-
-        return tags;
-    }
+    public static Result<IReadOnlyList<Tag>> Defaults(AccountId accountId) =>
+        Create(accountId, "Work", "#1E88E5", 0).OnSuccess(work =>
+            Create(accountId, "Personal", "#43A047", 1).OnSuccess(personal =>
+                Create(accountId, "Study", "#FB8C00", 2).OnSuccess(study =>
+                    (IReadOnlyList<Tag>)[work, personal, study])));
 }

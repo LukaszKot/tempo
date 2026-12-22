@@ -12,6 +12,9 @@ public static class ResultExtensions
         return result;
     }
 
+    public static Result<TOut> OnSuccess<T, TOut>(this Result<T> result, Func<T, TOut> map) =>
+        result.IsSuccess ? map(result.Value) : result.Error;
+
     public static Result<TOut> OnSuccess<T, TOut>(this Result<T> result, Func<T, Result<TOut>> next) =>
         result.IsSuccess ? next(result.Value) : result.Error;
 }

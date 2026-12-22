@@ -19,6 +19,16 @@ public class ResultExtensionsTests
     }
 
     [Fact]
+    public void A_mapped_value_becomes_the_result()
+    {
+        Result<int> success = 42;
+        Result<int> failure = Failure;
+
+        Assert.Equal("#42", success.OnSuccess(value => $"#{value}").Value);
+        Assert.Equal(Failure, failure.OnSuccess(value => $"#{value}").Error);
+    }
+
+    [Fact]
     public void A_next_step_replaces_the_result()
     {
         Result<int> success = 42;

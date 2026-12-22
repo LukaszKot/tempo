@@ -54,43 +54,21 @@ public sealed class AccountSettings : AggregateRoot<AccountId>
         bool autoStartBreaks,
         bool autoStartSessions,
         bool timerSync,
-        bool progressiveCycle)
-    {
-        var session = PhaseDuration.Create(sessionMinutes);
-        if (session.IsFailure)
-        {
-            return session.Error;
-        }
-
-        var shortBreak = PhaseDuration.Create(shortBreakMinutes);
-        if (shortBreak.IsFailure)
-        {
-            return shortBreak.Error;
-        }
-
-        var longBreak = PhaseDuration.Create(longBreakMinutes);
-        if (longBreak.IsFailure)
-        {
-            return longBreak.Error;
-        }
-
-        var cycle = CycleLength.Create(cycleLength);
-        if (cycle.IsFailure)
-        {
-            return cycle.Error;
-        }
-
-        return new AccountSettings(
-            accountId,
-            session.Value,
-            shortBreak.Value,
-            longBreak.Value,
-            cycle.Value,
-            autoStartBreaks,
-            autoStartSessions,
-            timerSync,
-            progressiveCycle);
-    }
+        bool progressiveCycle) =>
+        PhaseDuration.Create(sessionMinutes).OnSuccess(session =>
+            PhaseDuration.Create(shortBreakMinutes).OnSuccess(shortBreak =>
+                PhaseDuration.Create(longBreakMinutes).OnSuccess(longBreak =>
+                    CycleLength.Create(cycleLength).OnSuccess(cycle =>
+                        new AccountSettings(
+                            accountId,
+                            session,
+                            shortBreak,
+                            longBreak,
+                            cycle,
+                            autoStartBreaks,
+                            autoStartSessions,
+                            timerSync,
+                            progressiveCycle)))));
 
     public static Result<AccountSettings> CreateDefault(AccountId accountId) => Create(
         accountId,

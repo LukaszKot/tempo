@@ -24,16 +24,9 @@ public sealed class Thread : AggregateRoot<ThreadId>
 
     public bool IsArchived { get; private set; }
 
-    public static Result<Thread> Create(AccountId accountId, int position, string? name)
-    {
-        var threadPosition = ThreadPosition.Create(position);
-        if (threadPosition.IsFailure)
-        {
-            return threadPosition.Error;
-        }
-
-        return new Thread(ThreadId.New(), accountId, threadPosition.Value, name, isArchived: false);
-    }
+    public static Result<Thread> Create(AccountId accountId, int position, string? name) =>
+        ThreadPosition.Create(position).OnSuccess(threadPosition =>
+            new Thread(ThreadId.New(), accountId, threadPosition, name, isArchived: false));
 
     public static Result<Thread> Default(AccountId accountId) => Create(accountId, ThreadPosition.Min, name: null);
 }

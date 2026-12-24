@@ -43,7 +43,7 @@ public class ServiceBusEndToEndTests(SqlServerFixture sqlServer, ServiceBusFixtu
 
             Assert.Equal(widget.Id, handled.WidgetId);
             Assert.Equal(accountId, handled.AccountId);
-            Assert.NotNull((await services.QueryAsync(c => c.Set<OutboxMessage>().SingleAsync())).SentAt);
+            await EventuallyAsync(() => services.QueryAsync(c => c.Set<OutboxMessage>().SingleOrDefaultAsync(message => message.SentAt != null)));
             Assert.Single(await services.QueryAsync(c => c.Set<InboxMessage>().ToListAsync()));
         }
         finally

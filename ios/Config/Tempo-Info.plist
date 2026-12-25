@@ -13,6 +13,11 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>msauthv2</string>
+		<string>msauthv3</string>
+	</array>
 	<key>TempoAPIBaseURL</key>
 	<string>$(API_BASE_URL)</string>
 	<key>TempoAPIScope</key>

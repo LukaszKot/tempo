@@ -56,6 +56,30 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  release-build:
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use placeholder settings
+        run: cp Config/Local.example.xcconfig Config/Local.xcconfig
+
+      - name: Archive without signing
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Tempo.xcodeproj -scheme Tempo \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Tempo.xcarchive" \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions --quiet
+
   testflight:
     needs: build-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

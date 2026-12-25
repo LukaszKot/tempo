@@ -41,7 +41,7 @@ These choices were still open:
 - **CI writes the same file** from GitHub Variables and Secrets. PR builds use the placeholders in `Local.example.xcconfig` and get no secrets.
 
 ### CI and TestFlight
-- **`ios.yml` builds and tests on GitHub's `xcode-27` runner,** which is free for public repos.
+- **`ios.yml` builds and tests on GitHub's `xcode-27` runner,** which is free for public repos. PRs also make an unsigned Release archive, because Release compiles code that Debug doesn't.
 - **Merges to `main` upload to TestFlight** with `xcodebuild` alone: a manually signed archive, then an export with an App Store Connect API key. Builds are marked for internal testing only.
 - **The build number is the workflow's run number and attempt,** so a re-run gets a new one.
 

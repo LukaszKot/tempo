@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>msauth.$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			</array>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>TempoAPIBaseURL</key>
+	<string>$(API_BASE_URL)</string>
+	<key>TempoAPIScope</key>
+	<string>$(API_SCOPE)</string>
+	<key>TempoAuthAuthority</key>
+	<string>$(AUTH_AUTHORITY)</string>
+	<key>TempoAuthClientID</key>
+	<string>$(AUTH_CLIENT_ID)</string>
+</dict>
+</plist>

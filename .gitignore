@@ -18,6 +18,9 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 build/
+.build/
+.swiftpm/
+ios/Config/Local.xcconfig
 
 # macOS
 .DS_Store

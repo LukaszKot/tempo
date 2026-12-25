@@ -36,10 +36,11 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
 | `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
 | `AUTH_WEB_CLIENT_ID` | Variable | This repo's `web_client_id` output, after its first apply |
+| `AUTH_IOS_CLIENT_ID` | Variable | This repo's `ios_client_id` output, after its first apply |
 | `AUTH_API_SCOPE` | Variable | This repo's `api_scope` output, after its first apply |
 | `API_BASE_URL` | Variable | `https://` + this repo's `api_fqdn` output |
 
-The tenant ID and authority are Secrets like the other identifiers. The web client ID, API scope and API URL are Variables, because they're Terraform outputs that the web app's JavaScript carries anyway (ADR-0009).
+The tenant ID and authority are Secrets like the other identifiers. The web client ID, API scope and API URL are Variables, because they're Terraform outputs that the web app's JavaScript carries anyway (ADR-0009). The iOS client ID is a Variable for the same reason: the app binary carries it.
 
 The workflow sets the state key, `main.tfstate`.
 

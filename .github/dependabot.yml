@@ -29,3 +29,8 @@ updates:
     directory: "/api/src/Hosts/Tempo.Migrations"
     schedule:
       interval: "weekly"
+
+  - package-ecosystem: "swift"
+    directory: "/ios/TempoKit"
+    schedule:
+      interval: "weekly"

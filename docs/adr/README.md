@@ -20,3 +20,4 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 | [0012](0012-accounts-and-isolation.md) | Accounts, account context and isolation | accepted | 2026-12-21 | PA-177 |
 | [0013](0013-controllers-for-api-endpoints.md) | Controllers for API endpoints | accepted | 2026-12-21 | PA-177 |
 | [0014](0014-commands-through-mediator-and-unit-of-work.md) | Commands through Mediator, with a unit of work that saves | accepted | 2026-12-21 | PA-177 |
+| [0015](0015-ios-app-tooling-sign-in-and-testflight.md) | iPhone app: project, API client, sign-in gate and TestFlight | proposed | 2026-12-25 | PA-178 |

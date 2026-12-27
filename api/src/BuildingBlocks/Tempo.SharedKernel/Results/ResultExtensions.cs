@@ -15,6 +15,9 @@ public static class ResultExtensions
     public static Result<TOut> OnSuccess<TOut>(this Result result, Func<TOut> map) =>
         result.IsSuccess ? map() : result.Error;
 
+    public static async Task<Result> OnSuccess(this Result result, Func<Task<Result>> next) =>
+        result.IsSuccess ? await next() : result;
+
     public static Result<T> OnSuccess<T>(this Result<T> result, Action<T> action)
     {
         if (result.IsSuccess)

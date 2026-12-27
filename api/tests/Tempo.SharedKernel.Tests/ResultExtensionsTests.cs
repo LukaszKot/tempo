@@ -70,6 +70,28 @@ public class ResultExtensionsTests
     }
 
     [Fact]
+    public async Task An_asynchronous_step_runs_only_after_a_success()
+    {
+        var calls = 0;
+
+        async Task<Result> FailLater()
+        {
+            await Task.Yield();
+            calls++;
+            return Result.Failure(Failure);
+        }
+
+        var ran = await Result.Success().OnSuccess(FailLater);
+        Assert.Equal(Failure, ran.Error);
+        Assert.Equal(1, calls);
+
+        var earlier = new Error("test.earlier", "Failed before.");
+        var skipped = await Result.Failure(earlier).OnSuccess(FailLater);
+        Assert.Equal(earlier, skipped.Error);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
     public void A_combined_failure_skips_the_next_step()
     {
         Result<int> number = 42;

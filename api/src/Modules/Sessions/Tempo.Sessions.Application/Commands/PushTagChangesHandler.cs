@@ -30,38 +30,35 @@ public sealed class PushTagChangesHandler(ISessionsDbContext db, AccountContext 
         var id = TagId.Create(record.Id);
         var editedAt = EditTime.Create(record.UpdatedAt);
         var preset = PresetOf(record);
-        var valid = Result.Combine(id, editedAt, preset);
-        if (valid.IsFailure)
-        {
-            return valid;
-        }
 
-        var tag = await db.Tags.FindAsync([id.Value], cancellationToken);
+        return await Result.Combine(id, editedAt, preset)
+            .OnSuccess(() => UpsertAsync(id.Value, record, preset.Value, editedAt.Value, cancellationToken));
+    }
+
+    private async Task<Result> UpsertAsync(
+        TagId id, TagRecord record, TagPreset? preset, EditTime editedAt, CancellationToken cancellationToken)
+    {
+        var tag = await db.Tags.FindAsync([id], cancellationToken);
         if (tag is null)
         {
-            return Tag.Create(id.Value, account.Id, record.Title, record.Color, record.Order, preset.Value, editedAt.Value)
+            return Tag.Create(id, account.Id, record.Title, record.Color, record.Order, preset, editedAt)
                 .OnSuccess(created =>
                 {
                     db.Tags.Add(created);
-                    DeleteIfDeleted(created);
+                    if (record.Deleted)
+                    {
+                        created.Delete(editedAt);
+                    }
                 });
         }
 
         if (!record.Deleted)
         {
-            return tag.Edit(record.Title, record.Color, record.Order, preset.Value, editedAt.Value);
+            return tag.Edit(record.Title, record.Color, record.Order, preset, editedAt);
         }
 
-        tag.Delete(editedAt.Value);
+        tag.Delete(editedAt);
         return Result.Success();
-
-        void DeleteIfDeleted(Tag created)
-        {
-            if (record.Deleted)
-            {
-                created.Delete(editedAt.Value);
-            }
-        }
     }
 
     private static Result<TagPreset?> PresetOf(TagRecord record) =>

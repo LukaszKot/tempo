@@ -45,6 +45,7 @@ These choices were also open:
 - **A setting left out of the `PUT` stays unchanged.** Keys for one platform are ignored on the other this way: a client doesn't send the keys it doesn't know. It already protects `timerSync` and `progressiveCycle`, which no client edits yet.
 - **Invalid input returns a 400 problem** with the `Error`'s code (ADR-0006) in `code`.
 - **JSON numbers are strict.** ASP.NET Core otherwise also accepts numbers as strings and says so in the OpenAPI document, which gives the Swift client a union type for every integer.
+- **A nullable object is described as an optional property.** .NET writes it as `oneOf: [null, …]`, and the Swift generator silently leaves such a property out, so a tag's preset would never reach the iPhone. Clients may send `null` or leave the property out; both mean no preset.
 
 ### Domain model
 
@@ -71,6 +72,7 @@ These choices were also open:
 - **Local stores:** IndexedDB on the web, through the small `idb` wrapper, and SwiftData on iPhone. There's one store per account. Signing out keeps it, so edits that haven't been sent yet aren't lost.
 - **Sync runs** at start, after an edit, and when the app or tab comes back to the foreground. The web also syncs when the browser comes back online. It pushes pending records, then pulls.
 - **A pending record stays pending** if it was edited again while being sent.
+- **The web applies the synced appearance with Material UI's `setMode`,** instead of the custom `storageManager` that ADR-0008 planned. Material UI's own `localStorage` copy still prevents a flash at load.
 - **The web app requires sign-in,** like the iPhone app (ADR-0015).
 
 ## Alternatives Considered

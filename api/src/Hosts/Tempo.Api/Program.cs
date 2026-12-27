@@ -11,6 +11,7 @@ using Tempo.Accounts.Contracts;
 using Tempo.Accounts.Infrastructure;
 using Tempo.Api;
 using Tempo.Api.Filters;
+using Tempo.Api.OpenApi;
 using Tempo.Messaging;
 using Tempo.Sessions.Application.Commands;
 using Tempo.Sessions.Contracts;
@@ -47,7 +48,7 @@ builder.Services.AddMediator((MediatorOptions options) =>
     options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
 });
 builder.Services.AddHealthChecks();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<NullableObjectTransformer>());
 builder.Services.AddTempoMessaging(builder.Configuration);
 builder.Services.AddTimerModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);

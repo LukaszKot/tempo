@@ -375,7 +375,6 @@
           "title",
           "color",
           "order",
-          "preset",
           "updatedAt",
           "deleted"
         ],
@@ -396,14 +395,7 @@
             "format": "int32"
           },
           "preset": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/TagPresetRecord"
-              }
-            ]
+            "$ref": "#/components/schemas/TagPresetRecord"
           },
           "updatedAt": {
             "type": "integer",

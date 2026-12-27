@@ -4,14 +4,20 @@ import TempoAuth
 
 @Observable
 final class AccountSession {
-    private(set) var isSignedIn: Bool
+    private static let defaultTagsAttempts = 5
+
+    private(set) var store: SyncStore?
     private(set) var isSigningIn = false
     private(set) var signInFailed = false
     var signOutFailed = false
     private(set) var me: Me?
 
-    private let authenticator: any Authenticator
-    private let fetchMe: () async throws -> Me
+    @ObservationIgnored private let authenticator: any Authenticator
+    @ObservationIgnored private let fetchMe: () async throws -> Me
+    @ObservationIgnored private let openStore: (String) throws -> SyncStore
+    @ObservationIgnored private let retryDelay: Duration
+
+    var isSignedIn: Bool { store != nil }
 
     var accountLabel: String {
         guard let me else {
@@ -20,10 +26,17 @@ final class AccountSession {
         return "Signed in as \(me.name ?? me.email ?? me.id)"
     }
 
-    init(authenticator: any Authenticator, fetchMe: @escaping () async throws -> Me) {
+    init(
+        authenticator: any Authenticator,
+        fetchMe: @escaping () async throws -> Me,
+        openStore: @escaping (String) throws -> SyncStore,
+        retryDelay: Duration = .seconds(2)
+    ) throws {
         self.authenticator = authenticator
         self.fetchMe = fetchMe
-        isSignedIn = authenticator.hasAccount
+        self.openStore = openStore
+        self.retryDelay = retryDelay
+        store = try authenticator.accountID.map(openStore)
     }
 
     func signIn() async {
@@ -32,7 +45,8 @@ final class AccountSession {
         defer { isSigningIn = false }
         do {
             try await authenticator.signIn()
-            isSignedIn = true
+            store = try authenticator.accountID.map(openStore)
+            signInFailed = store == nil
         } catch AuthenticatorError.cancelled {
             return
         } catch {
@@ -41,12 +55,21 @@ final class AccountSession {
     }
 
     func loadMe() async {
-        do {
+        await leaveIfRejected {
             me = try await fetchMe()
-        } catch AuthenticatorError.interactionRequired, TempoClientError.unauthorized {
-            leave()
-        } catch {
+        }
+    }
+
+    func sync() async {
+        guard let store else {
             return
+        }
+        await leaveIfRejected {
+            try await store.sync()
+            for _ in 0..<Self.defaultTagsAttempts where !store.hasPulledTags {
+                try await Task.sleep(for: retryDelay)
+                try await store.sync()
+            }
         }
     }
 
@@ -59,8 +82,18 @@ final class AccountSession {
         }
     }
 
+    private func leaveIfRejected(_ request: () async throws -> Void) async {
+        do {
+            try await request()
+        } catch AuthenticatorError.interactionRequired, TempoClientError.unauthorized {
+            leave()
+        } catch {
+            return
+        }
+    }
+
     private func leave() {
-        isSignedIn = false
+        store = nil
         me = nil
     }
 }

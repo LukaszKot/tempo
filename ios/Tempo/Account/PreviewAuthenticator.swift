@@ -1,14 +1,14 @@
 import TempoAuth
 
 final class PreviewAuthenticator: Authenticator {
-    private(set) var hasAccount: Bool
+    private(set) var accountID: String?
 
-    init(hasAccount: Bool) {
-        self.hasAccount = hasAccount
+    init(accountID: String?) {
+        self.accountID = accountID
     }
 
     func signIn() async throws {
-        hasAccount = true
+        accountID = "a1"
     }
 
     func accessToken() async throws -> String {
@@ -16,6 +16,6 @@ final class PreviewAuthenticator: Authenticator {
     }
 
     func signOut() async throws {
-        hasAccount = false
+        accountID = nil
     }
 }

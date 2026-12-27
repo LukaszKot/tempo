@@ -4,9 +4,8 @@ struct RootView: View {
     @Environment(AccountSession.self) private var session
 
     var body: some View {
-        if session.isSignedIn {
-            MainTabView()
-                .task { await session.loadMe() }
+        if let store = session.store {
+            SignedInView(store: store)
         } else {
             SignInView()
         }

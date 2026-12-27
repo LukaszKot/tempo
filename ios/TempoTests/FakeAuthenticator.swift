@@ -1,19 +1,16 @@
 import TempoAuth
 
 final class FakeAuthenticator: Authenticator {
-    var hasAccount: Bool
+    var accountID: String?
+    var nextAccountID = "ada"
     var signInError: (any Error)?
     var signOutError: (any Error)?
-
-    init(hasAccount: Bool = false) {
-        self.hasAccount = hasAccount
-    }
 
     func signIn() async throws {
         if let signInError {
             throw signInError
         }
-        hasAccount = true
+        accountID = nextAccountID
     }
 
     func accessToken() async throws -> String {
@@ -24,6 +21,6 @@ final class FakeAuthenticator: Authenticator {
         if let signOutError {
             throw signOutError
         }
-        hasAccount = false
+        accountID = nil
     }
 }

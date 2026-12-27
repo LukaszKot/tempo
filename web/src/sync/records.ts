@@ -51,12 +51,23 @@ export const defaultSettings: Settings = {
 }
 
 export function editTime(previous: number, now: number): number {
-  return Math.min(previous, now)
+  return Math.max(now, previous + 1)
 }
 
 export function effectiveTimerSettings(
   settings: Settings,
   selectedTag: Tag | null,
 ): TimerSettings {
-  return selectedTag ? settings : settings
+  return selectedTag?.preset ?? settings
+}
+
+export function timerSettingsOf(settings: TimerSettings): TimerSettings {
+  return {
+    sessionMinutes: settings.sessionMinutes,
+    shortBreakMinutes: settings.shortBreakMinutes,
+    longBreakMinutes: settings.longBreakMinutes,
+    cycleLength: settings.cycleLength,
+    autoStartBreaks: settings.autoStartBreaks,
+    autoStartSessions: settings.autoStartSessions,
+  }
 }

@@ -30,6 +30,7 @@ export const theme = createTheme({
     fontFamily:
       '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
     h1: { fontSize: '1.75rem', fontWeight: 600, letterSpacing: '-0.015em' },
+    h2: { fontSize: '1.125rem', fontWeight: 600, letterSpacing: '-0.01em' },
     button: { textTransform: 'none', fontWeight: 500 },
   },
   components: {

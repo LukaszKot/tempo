@@ -1,4 +1,3 @@
-using Tempo.Sessions.Domain.Errors;
 using Tempo.SharedKernel.Results;
 
 namespace Tempo.Sessions.Domain.ValueObjects;
@@ -39,5 +38,15 @@ public sealed record TagPreset
         int longBreakMinutes,
         int cycleLength,
         bool autoStartBreaks,
-        bool autoStartSessions) => SessionsErrors.PhaseDurationOutOfRange;
+        bool autoStartSessions)
+    {
+        var session = PhaseDuration.Create(sessionMinutes);
+        var shortBreak = PhaseDuration.Create(shortBreakMinutes);
+        var longBreak = PhaseDuration.Create(longBreakMinutes);
+        var cycle = CycleLength.Create(cycleLength);
+
+        return Result.Combine(session, shortBreak, longBreak, cycle)
+            .OnSuccess(() => new TagPreset(
+                session.Value, shortBreak.Value, longBreak.Value, cycle.Value, autoStartBreaks, autoStartSessions));
+    }
 }

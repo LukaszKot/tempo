@@ -1,3 +1,4 @@
+using Tempo.Settings.Domain.Errors;
 using Tempo.Settings.Domain.ValueObjects;
 using Tempo.SharedKernel.Domain;
 using Tempo.SharedKernel.Domain.ValueObjects;
@@ -93,5 +94,34 @@ public sealed class AccountSettings : AggregateRoot<AccountId>
         timerSync: false,
         progressiveCycle: false);
 
-    public Result Change(SettingsEdit edit, EditTime editedAt) => Result.Success();
+    public Result Change(SettingsEdit edit, EditTime editedAt)
+    {
+        var session = PhaseDuration.Create(edit.SessionMinutes ?? SessionDuration.Minutes);
+        var shortBreak = PhaseDuration.Create(edit.ShortBreakMinutes ?? ShortBreakDuration.Minutes);
+        var longBreak = PhaseDuration.Create(edit.LongBreakMinutes ?? LongBreakDuration.Minutes);
+        var cycle = CycleLength.Create(edit.CycleLength ?? CycleLength.Value);
+        var sessionComplete = SessionCompleteSound.With(edit.SessionCompleteSound, edit.SessionCompleteVolume);
+        var breakComplete = BreakCompleteSound.With(edit.BreakCompleteSound, edit.BreakCompleteVolume);
+        var appearance = Choice.Parse(edit.Appearance, Appearance, SettingsErrors.UnknownAppearance);
+
+        return Result.Combine(session, shortBreak, longBreak, cycle, sessionComplete, breakComplete, appearance)
+            .OnSuccess(() =>
+            {
+                if (editedAt.IsOlderThan(UpdatedAt))
+                {
+                    return;
+                }
+
+                SessionDuration = session.Value;
+                ShortBreakDuration = shortBreak.Value;
+                LongBreakDuration = longBreak.Value;
+                CycleLength = cycle.Value;
+                AutoStartBreaks = edit.AutoStartBreaks ?? AutoStartBreaks;
+                AutoStartSessions = edit.AutoStartSessions ?? AutoStartSessions;
+                SessionCompleteSound = sessionComplete.Value;
+                BreakCompleteSound = breakComplete.Value;
+                Appearance = appearance.Value;
+                UpdatedAt = editedAt;
+            });
+    }
 }

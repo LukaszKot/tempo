@@ -1,4 +1,7 @@
+using System.Buffers.Binary;
+
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 using Tempo.Messaging;
 using Tempo.Sessions.Application;
@@ -22,6 +25,15 @@ public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> option
 
     private AccountId CurrentAccountId => accountContext.Id;
 
+    public async Task<ulong> NextVersionAsync(CancellationToken cancellationToken)
+    {
+        var version = await Database
+            .SqlQuery<byte[]>($"SELECT MIN_ACTIVE_ROWVERSION() AS [Value]")
+            .SingleAsync(cancellationToken);
+
+        return BinaryPrimitives.ReadUInt64BigEndian(version);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -37,12 +49,23 @@ public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> option
             tag.Property(t => t.Color)
                 .HasMaxLength(7)
                 .HasConversion(color => color.Value, value => TagColor.Create(value).Value);
+            tag.ComplexProperty(t => t.Preset, preset =>
+            {
+                preset.Property(p => p.SessionDuration).HasColumnName("PresetSessionMinutes").HasConversion(Minutes());
+                preset.Property(p => p.ShortBreakDuration).HasColumnName("PresetShortBreakMinutes").HasConversion(Minutes());
+                preset.Property(p => p.LongBreakDuration).HasColumnName("PresetLongBreakMinutes").HasConversion(Minutes());
+                preset.Property(p => p.CycleLength)
+                    .HasColumnName("PresetCycleLength")
+                    .HasConversion(length => length.Value, value => CycleLength.Create(value).Value);
+                preset.Property(p => p.AutoStartBreaks).HasColumnName("PresetAutoStartBreaks");
+                preset.Property(p => p.AutoStartSessions).HasColumnName("PresetAutoStartSessions");
+            });
+            tag.Property(t => t.UpdatedAt)
+                .HasConversion(time => time.UnixMilliseconds, value => EditTime.Create(value).Value);
+            tag.Property<ulong>(ISessionsDbContext.Version).HasConversion<byte[]>().IsRowVersion();
             tag.HasIndex(t => t.AccountId);
             tag.HasQueryFilter("Account", t => t.AccountId == CurrentAccountId);
             tag.Ignore(t => t.DomainEvents);
-            tag.Ignore(t => t.Preset);
-            tag.Ignore(t => t.IsDeleted);
-            tag.Ignore(t => t.UpdatedAt);
         });
         modelBuilder.Entity<Thread>(thread =>
         {
@@ -60,4 +83,7 @@ public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> option
         });
         modelBuilder.ApplyInbox();
     }
+
+    private static ValueConverter<PhaseDuration, int> Minutes() =>
+        new(duration => duration.Minutes, minutes => PhaseDuration.Create(minutes).Value);
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 using Tempo.Messaging;
@@ -35,14 +36,22 @@ public sealed class SettingsDbContext(DbContextOptions<SettingsDbContext> option
             settings.Property(s => s.LongBreakDuration).HasColumnName("LongBreakMinutes").HasConversion(Minutes());
             settings.Property(s => s.CycleLength)
                 .HasConversion(length => length.Value, value => CycleLength.Create(value).Value);
+            settings.ComplexProperty(s => s.SessionCompleteSound, sound => MapSound(sound, "SessionComplete"));
+            settings.ComplexProperty(s => s.BreakCompleteSound, sound => MapSound(sound, "BreakComplete"));
+            settings.Property(s => s.Appearance).HasConversion<string>().HasMaxLength(20);
+            settings.Property(s => s.UpdatedAt)
+                .HasConversion(time => time.UnixMilliseconds, value => EditTime.Create(value).Value);
+            settings.Property<ulong>("Version").HasConversion<byte[]>().IsRowVersion();
             settings.HasQueryFilter("Account", s => s.Id == CurrentAccountId);
             settings.Ignore(s => s.DomainEvents);
-            settings.Ignore(s => s.SessionCompleteSound);
-            settings.Ignore(s => s.BreakCompleteSound);
-            settings.Ignore(s => s.Appearance);
-            settings.Ignore(s => s.UpdatedAt);
         });
         modelBuilder.ApplyInbox();
+    }
+
+    private static void MapSound(ComplexPropertyBuilder<PhaseEndSound> sound, string prefix)
+    {
+        sound.Property(s => s.Sound).HasColumnName($"{prefix}Sound").HasConversion<string>().HasMaxLength(20);
+        sound.Property(s => s.Volume).HasColumnName($"{prefix}Volume");
     }
 
     private static ValueConverter<PhaseDuration, int> Minutes() =>

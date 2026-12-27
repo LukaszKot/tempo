@@ -21,5 +21,9 @@ public sealed record PhaseEndSound
 
     public int Volume { get; private init; }
 
-    public static Result<PhaseEndSound> Create(Sound sound, int volume) => SettingsErrors.VolumeOutOfRange;
+    public static Result<PhaseEndSound> Create(Sound sound, int volume) =>
+        volume is >= MinVolume and <= MaxVolume ? new PhaseEndSound(sound, volume) : SettingsErrors.VolumeOutOfRange;
+
+    public Result<PhaseEndSound> With(string? sound, int? volume) =>
+        Choice.Parse(sound, Sound, SettingsErrors.UnknownSound).OnSuccess(parsed => Create(parsed, volume ?? Volume));
 }

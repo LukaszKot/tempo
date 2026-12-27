@@ -12,7 +12,7 @@ public sealed record EditTime
     public long UnixMilliseconds { get; }
 
     public static Result<EditTime> Create(long unixMilliseconds) =>
-        SharedKernelErrors.InvalidEditTime;
+        unixMilliseconds >= 0 ? new EditTime(unixMilliseconds) : SharedKernelErrors.InvalidEditTime;
 
-    public bool IsOlderThan(EditTime other) => false;
+    public bool IsOlderThan(EditTime other) => UnixMilliseconds < other.UnixMilliseconds;
 }

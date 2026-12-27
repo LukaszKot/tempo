@@ -23,10 +23,198 @@
           }
         }
       }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsRecord"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeSettingsCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeSettingsCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tags/changes": {
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagChanges"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tags"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTagChangesCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTagChangesCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ChangeSettingsCommand": {
+        "required": [
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sessionMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "shortBreakMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "longBreakMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "cycleLength": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "autoStartBreaks": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "autoStartSessions": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "sessionCompleteSound": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sessionCompleteVolume": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "breakCompleteSound": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "breakCompleteVolume": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "appearance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "Me": {
         "required": [
           "id",
@@ -51,12 +239,192 @@
             ]
           }
         }
+      },
+      "PushTagChangesCommand": {
+        "required": [
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagRecord"
+            }
+          }
+        }
+      },
+      "SettingsRecord": {
+        "required": [
+          "sessionMinutes",
+          "shortBreakMinutes",
+          "longBreakMinutes",
+          "cycleLength",
+          "autoStartBreaks",
+          "autoStartSessions",
+          "sessionCompleteSound",
+          "sessionCompleteVolume",
+          "breakCompleteSound",
+          "breakCompleteVolume",
+          "appearance",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shortBreakMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longBreakMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cycleLength": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "autoStartBreaks": {
+            "type": "boolean"
+          },
+          "autoStartSessions": {
+            "type": "boolean"
+          },
+          "sessionCompleteSound": {
+            "type": "string"
+          },
+          "sessionCompleteVolume": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "breakCompleteSound": {
+            "type": "string"
+          },
+          "breakCompleteVolume": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TagChanges": {
+        "required": [
+          "cursor",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagRecord"
+            }
+          }
+        }
+      },
+      "TagPresetRecord": {
+        "required": [
+          "sessionMinutes",
+          "shortBreakMinutes",
+          "longBreakMinutes",
+          "cycleLength",
+          "autoStartBreaks",
+          "autoStartSessions"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shortBreakMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longBreakMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cycleLength": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "autoStartBreaks": {
+            "type": "boolean"
+          },
+          "autoStartSessions": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TagRecord": {
+        "required": [
+          "id",
+          "title",
+          "color",
+          "order",
+          "preset",
+          "updatedAt",
+          "deleted"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "preset": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TagPresetRecord"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        }
       }
     }
   },
   "tags": [
     {
       "name": "Me"
+    },
+    {
+      "name": "Settings"
+    },
+    {
+      "name": "Tags"
     }
   ]
 }

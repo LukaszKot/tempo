@@ -1,7 +1,7 @@
 # ADR-0016: Settings and tags: sync protocol, presets and the web sign-in gate
 
 **Date**: 2026-12-27
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-180
 

@@ -45,6 +45,14 @@ public sealed class AccountSettings : AggregateRoot<AccountId>
 
     public bool ProgressiveCycle { get; private set; }
 
+    public PhaseEndSound SessionCompleteSound { get; private set; } = PhaseEndSound.SessionCompleteDefault;
+
+    public PhaseEndSound BreakCompleteSound { get; private set; } = PhaseEndSound.BreakCompleteDefault;
+
+    public Appearance Appearance { get; private set; } = Appearance.System;
+
+    public EditTime UpdatedAt { get; private set; } = EditTime.Epoch;
+
     public static Result<AccountSettings> Create(
         AccountId accountId,
         int sessionMinutes,
@@ -84,4 +92,6 @@ public sealed class AccountSettings : AggregateRoot<AccountId>
         autoStartSessions: false,
         timerSync: false,
         progressiveCycle: false);
+
+    public Result Change(SettingsEdit edit, EditTime editedAt) => Result.Success();
 }

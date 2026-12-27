@@ -24,6 +24,12 @@ public sealed class Tag : AggregateRoot<TagId>
 
     public int Order { get; private set; }
 
+    public TagPreset? Preset { get; private set; }
+
+    public bool IsDeleted { get; private set; }
+
+    public EditTime UpdatedAt { get; private set; } = EditTime.Epoch;
+
     public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order)
     {
         var tagTitle = TagTitle.Create(title);
@@ -41,5 +47,15 @@ public sealed class Tag : AggregateRoot<TagId>
 
         return Result.Combine(work, personal, study)
             .OnSuccess(() => (IReadOnlyList<Tag>)[work.Value, personal.Value, study.Value]);
+    }
+
+    public static Result<Tag> Create(
+        TagId id, AccountId accountId, string? title, string? color, int order, TagPreset? preset, EditTime editedAt) =>
+        Create(accountId, title, color, order);
+
+    public Result Edit(string? title, string? color, int order, TagPreset? preset, EditTime editedAt) => Result.Success();
+
+    public void Delete(EditTime editedAt)
+    {
     }
 }

@@ -40,6 +40,9 @@ public sealed class SessionsDbContext(DbContextOptions<SessionsDbContext> option
             tag.HasIndex(t => t.AccountId);
             tag.HasQueryFilter("Account", t => t.AccountId == CurrentAccountId);
             tag.Ignore(t => t.DomainEvents);
+            tag.Ignore(t => t.Preset);
+            tag.Ignore(t => t.IsDeleted);
+            tag.Ignore(t => t.UpdatedAt);
         });
         modelBuilder.Entity<Thread>(thread =>
         {

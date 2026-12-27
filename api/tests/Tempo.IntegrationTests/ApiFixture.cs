@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -31,7 +32,11 @@ public sealed class ApiFixture : IAsyncLifetime
     private const int IssuerPort = 8080;
     private const int ApiPort = 8080;
 
-    private static readonly TestUser[] Users = [Ada, Grace, Katherine];
+    private static readonly TestUser[] NewUsers = [.. Enumerable.Range(1, 50)
+        .Select(number => new TestUser(Guid.NewGuid(), $"User {number}", $"user{number}@example.test"))];
+    private static readonly TestUser[] Users = [Ada, Grace, Katherine, .. NewUsers];
+
+    private readonly ConcurrentQueue<TestUser> _newUsers = new(NewUsers);
 
     private readonly INetwork _network;
     private readonly IContainer _issuer;
@@ -76,6 +81,9 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public string DatabaseConnectionString =>
         new SqlConnectionStringBuilder(_sqlServer.GetConnectionString()) { InitialCatalog = Database }.ConnectionString;
+
+    public TestUser NewUser() =>
+        _newUsers.TryDequeue(out var user) ? user : throw new InvalidOperationException("Every new test user is taken.");
 
     public HttpClient CreateClient() =>
         new() { BaseAddress = new Uri($"http://{_api!.Hostname}:{_api.GetMappedPublicPort(ApiPort)}") };
@@ -145,7 +153,8 @@ public sealed class ApiFixture : IAsyncLifetime
         await using (var connection = new SqlConnection(_sqlServer.GetConnectionString()))
         {
             await connection.OpenAsync();
-            await using var command = new SqlCommand($"CREATE DATABASE [{Database}];", connection);
+            await using var command = new SqlCommand(
+                $"CREATE DATABASE [{Database}]; ALTER DATABASE [{Database}] SET READ_COMMITTED_SNAPSHOT ON;", connection);
             await command.ExecuteNonQueryAsync();
         }
 

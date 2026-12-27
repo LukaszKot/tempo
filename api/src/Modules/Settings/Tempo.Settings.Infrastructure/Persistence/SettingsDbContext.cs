@@ -37,6 +37,10 @@ public sealed class SettingsDbContext(DbContextOptions<SettingsDbContext> option
                 .HasConversion(length => length.Value, value => CycleLength.Create(value).Value);
             settings.HasQueryFilter("Account", s => s.Id == CurrentAccountId);
             settings.Ignore(s => s.DomainEvents);
+            settings.Ignore(s => s.SessionCompleteSound);
+            settings.Ignore(s => s.BreakCompleteSound);
+            settings.Ignore(s => s.Appearance);
+            settings.Ignore(s => s.UpdatedAt);
         });
         modelBuilder.ApplyInbox();
     }

@@ -6,18 +6,12 @@ using Mediator;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 
-using Tempo.Accounts.Application.Commands;
-using Tempo.Accounts.Contracts;
 using Tempo.Accounts.Infrastructure;
 using Tempo.Api;
 using Tempo.Api.Filters;
 using Tempo.Api.OpenApi;
 using Tempo.Messaging;
-using Tempo.Sessions.Application.Commands;
-using Tempo.Sessions.Contracts;
 using Tempo.Sessions.Infrastructure;
-using Tempo.Settings.Application.Commands;
-using Tempo.Settings.Contracts;
 using Tempo.Settings.Infrastructure;
 using Tempo.Timer.Infrastructure;
 
@@ -36,15 +30,6 @@ builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.N
 builder.Services.AddMediator((MediatorOptions options) =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
-    options.Assemblies =
-    [
-        typeof(ProvisionAccountCommand),
-        typeof(ProvisionAccountHandler),
-        typeof(ChangeSettingsCommand),
-        typeof(ChangeSettingsHandler),
-        typeof(PushTagChangesCommand),
-        typeof(PushTagChangesHandler),
-    ];
     options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
 });
 builder.Services.AddHealthChecks();

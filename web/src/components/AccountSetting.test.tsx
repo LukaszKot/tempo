@@ -1,78 +1,54 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+import type { Api } from '../sync/api'
+import { SyncContext } from '../sync/syncContext'
+import type { SyncStore } from '../sync/syncStore'
 import AccountSetting from './AccountSetting'
 
-const msal = vi.hoisted(() => ({
-  isAuthenticated: false,
-  instance: {
-    loginRedirect: vi.fn(),
-    logoutRedirect: vi.fn(),
-    acquireTokenSilent: vi.fn(),
-  },
-  accounts: [{ homeAccountId: 'ada' }],
-}))
+const msal = vi.hoisted(() => ({ instance: { logoutRedirect: vi.fn() } }))
 
-vi.mock('@azure/msal-react', () => ({
-  useIsAuthenticated: () => msal.isAuthenticated,
-  useMsal: () => ({ instance: msal.instance, accounts: msal.accounts }),
-}))
+vi.mock('@azure/msal-react', () => ({ useMsal: () => msal }))
 
-beforeEach(() => {
-  vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.test')
-  vi.stubEnv('VITE_AUTH_CLIENT_ID', 'web-client-id')
-  vi.stubEnv('VITE_AUTH_AUTHORITY', 'https://tenant.ciamlogin.com/tenant-id')
-  vi.stubEnv('VITE_API_SCOPE', 'api://api-client-id/access_as_user')
-})
+const getMe = vi.fn<Api['getMe']>()
+
+function renderSetting() {
+  render(
+    <SyncContext
+      value={{ api: { getMe } as unknown as Api, store: {} as SyncStore }}
+    >
+      <AccountSetting />
+    </SyncContext>,
+  )
+}
 
 afterEach(() => {
   cleanup()
-  msal.isAuthenticated = false
   vi.clearAllMocks()
-  vi.unstubAllEnvs()
-  vi.unstubAllGlobals()
-})
-
-it('signs in with the API scope', () => {
-  render(<AccountSetting />)
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-
-  expect(msal.instance.loginRedirect).toHaveBeenCalledWith({
-    scopes: ['api://api-client-id/access_as_user'],
-  })
 })
 
 it('shows the signed-in user from the API', async () => {
-  msal.isAuthenticated = true
-  msal.instance.acquireTokenSilent.mockResolvedValue({ accessToken: 'token' })
-  const fetch = vi.fn().mockResolvedValue(
-    new Response(
-      JSON.stringify({
-        id: 'ada-id',
-        name: 'Ada Lovelace',
-        email: 'ada@example.test',
-      }),
-    ),
-  )
-  vi.stubGlobal('fetch', fetch)
+  getMe.mockResolvedValue({
+    id: 'ada-id',
+    name: 'Ada Lovelace',
+    email: 'ada@example.test',
+  })
 
-  render(<AccountSetting />)
+  renderSetting()
 
   expect(await screen.findByText('Signed in as Ada Lovelace')).toBeDefined()
-  expect(msal.instance.acquireTokenSilent).toHaveBeenCalledWith({
-    scopes: ['api://api-client-id/access_as_user'],
-    account: msal.accounts[0],
-  })
-  expect(fetch).toHaveBeenCalledWith('https://api.example.test/api/v1/me', {
-    headers: { Authorization: 'Bearer token' },
-  })
+})
+
+it('still shows the account when the API is out of reach', async () => {
+  getMe.mockRejectedValue(new TypeError('Failed to fetch'))
+
+  renderSetting()
+
+  expect(await screen.findByText('Signed in')).toBeDefined()
 })
 
 it('signs out', () => {
-  msal.isAuthenticated = true
-  msal.instance.acquireTokenSilent.mockReturnValue(new Promise(() => {}))
-
-  render(<AccountSetting />)
+  getMe.mockReturnValue(new Promise(() => {}))
+  renderSetting()
 
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 

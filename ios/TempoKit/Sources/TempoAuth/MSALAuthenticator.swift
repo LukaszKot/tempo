@@ -6,7 +6,7 @@ public final class MSALAuthenticator: Authenticator {
     private let application: MSALPublicClientApplication
     private let scopes: [String]
 
-    public var hasAccount: Bool { account != nil }
+    public var accountID: String? { account?.identifier }
 
     private var account: MSALAccount? {
         try? application.allAccounts().first

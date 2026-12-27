@@ -1,6 +1,15 @@
 using DotNet.Testcontainers.Builders;
 
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection;
+
+using Tempo.Settings.Domain.ValueObjects;
+using Tempo.Settings.Infrastructure.Persistence;
+using Tempo.SharedKernel.Accounts;
+using Tempo.SharedKernel.Domain.ValueObjects;
 
 namespace Tempo.IntegrationTests;
 
@@ -56,6 +65,30 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         }.ConnectionString;
 
         Assert.NotEqual(0, await RunMigrationsAsync(connectionString));
+    }
+
+    [Fact]
+    public async Task Migrate_gives_settings_created_before_sync_their_defaults()
+    {
+        var accountId = AccountId.Create(Guid.NewGuid()).Value;
+        var connectionString = await CreateDatabaseAsync("before_sync");
+        await using var services = ModuleServices.Create(connectionString);
+        await using var scope = services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<AccountContext>().Set(accountId);
+        var settings = scope.ServiceProvider.GetRequiredService<SettingsDbContext>();
+        await settings.GetService<IMigrator>().MigrateAsync("20261221145111_InitialCreate", TestContext.Current.CancellationToken);
+        await ExecuteAsync(
+            connectionString,
+            $"INSERT INTO settings.AccountSettings VALUES ('{accountId}', 50, 5, 30, 4, 0, 0, 0, 0)");
+
+        Assert.Equal(0, await RunMigrationsAsync(fixture.NetworkConnectionString("before_sync")));
+
+        var upgraded = await settings.Settings.SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(50, upgraded.SessionDuration.Minutes);
+        Assert.Equal(PhaseEndSound.SessionCompleteDefault, upgraded.SessionCompleteSound);
+        Assert.Equal(PhaseEndSound.BreakCompleteDefault, upgraded.BreakCompleteSound);
+        Assert.Equal(Appearance.System, upgraded.Appearance);
+        Assert.Equal(EditTime.Epoch, upgraded.UpdatedAt);
     }
 
     private async Task<long> RunMigrationsAsync(string connectionString)

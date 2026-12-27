@@ -9,7 +9,7 @@ npm run lint
 npm run format:check
 npm test             # Vitest unit tests
 npm run build
-npm run e2e          # Playwright smoke test against the build, at desktop and phone widths
+npm run e2e          # Playwright tests against the build with a fake sign-in and API, at desktop and phone widths
 ```
 
 `npm run e2e` serves `dist/`, so run `npm run build` first. Run `npx playwright install chromium` once to get the browser.
@@ -27,4 +27,4 @@ VITE_API_SCOPE=<api_scope output>
 VITE_API_BASE_URL=<API URL, e.g. https://<api_fqdn> or a local API>
 ```
 
-`http://localhost:5173/` is a registered redirect URI, so sign-in works from `npm run dev`. PR previews can't sign in. Where the values come from is in `infra/README.md` (External ID tenant).
+`http://localhost:5173/` is a registered redirect URI, so sign-in works from `npm run dev`. PR previews can't sign in, so they show only the sign-in screen. Where the values come from is in `infra/README.md` (External ID tenant).

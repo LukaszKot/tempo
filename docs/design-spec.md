@@ -190,10 +190,10 @@ Six entities cover everything Tempo persists. TimerStatus is the live timer shap
 | Cycle length | 4 | 1 to 10 |
 | Start Breaks automatically | off | bool |
 | Start Sessions automatically | off | bool |
-| Session Complete / Break Complete sound | not stated | sound list + volume |
+| Session Complete / Break Complete sound | Bell / Chime, both at volume 70 | None / Bell / Chime / Digital / Marimba; volume 0 to 100 |
 | Motivational quotes | not stated | bool |
 | Metronome | not stated | bool + volume |
-| Appearance | not stated | System / Light / Dark |
+| Appearance | System | System / Light / Dark |
 | Timer Sync | off | bool |
 | Tab title countdown (web) | on *(proposed)* | bool |
 | Fullscreen at start of break (web) | off | bool |

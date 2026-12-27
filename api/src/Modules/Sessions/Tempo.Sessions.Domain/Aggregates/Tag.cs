@@ -24,14 +24,14 @@ public sealed class Tag : AggregateRoot<TagId>
 
     public int Order { get; private set; }
 
-    public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order)
-    {
-        var tagTitle = TagTitle.Create(title);
-        var tagColor = TagColor.Create(color);
+    public TagPreset? Preset { get; private set; }
 
-        return Result.Combine(tagTitle, tagColor)
-            .OnSuccess(() => new Tag(TagId.New(), accountId, tagTitle.Value, tagColor.Value, order));
-    }
+    public bool IsDeleted { get; private set; }
+
+    public EditTime UpdatedAt { get; private set; } = EditTime.Epoch;
+
+    public static Result<Tag> Create(AccountId accountId, string? title, string? color, int order) =>
+        Create(TagId.New(), accountId, title, color, order, preset: null, EditTime.Epoch);
 
     public static Result<IReadOnlyList<Tag>> Defaults(AccountId accountId)
     {
@@ -41,5 +41,52 @@ public sealed class Tag : AggregateRoot<TagId>
 
         return Result.Combine(work, personal, study)
             .OnSuccess(() => (IReadOnlyList<Tag>)[work.Value, personal.Value, study.Value]);
+    }
+
+    public static Result<Tag> Create(
+        TagId id, AccountId accountId, string? title, string? color, int order, TagPreset? preset, EditTime editedAt)
+    {
+        var tagTitle = TagTitle.Create(title);
+        var tagColor = TagColor.Create(color);
+
+        return Result.Combine(tagTitle, tagColor)
+            .OnSuccess(() => new Tag(id, accountId, tagTitle.Value, tagColor.Value, order)
+            {
+                Preset = preset,
+                UpdatedAt = editedAt,
+            });
+    }
+
+    public Result Edit(string? title, string? color, int order, TagPreset? preset, EditTime editedAt)
+    {
+        var tagTitle = TagTitle.Create(title);
+        var tagColor = TagColor.Create(color);
+
+        return Result.Combine(tagTitle, tagColor)
+            .OnSuccess(() =>
+            {
+                if (editedAt.IsOlderThan(UpdatedAt))
+                {
+                    return;
+                }
+
+                Title = tagTitle.Value;
+                Color = tagColor.Value;
+                Order = order;
+                Preset = preset;
+                IsDeleted = false;
+                UpdatedAt = editedAt;
+            });
+    }
+
+    public void Delete(EditTime editedAt)
+    {
+        if (editedAt.IsOlderThan(UpdatedAt))
+        {
+            return;
+        }
+
+        IsDeleted = true;
+        UpdatedAt = editedAt;
     }
 }

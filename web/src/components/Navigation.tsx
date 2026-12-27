@@ -92,7 +92,7 @@ export function BottomTabBar() {
         showLabels
         component="nav"
         aria-label="Sections"
-        value={pathname}
+        value={`/${pathname.split('/')[1]}`}
         sx={{ bgcolor: 'transparent' }}
       >
         {sections.map((section) => (

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import TempoAPI
 import TempoAuth
 
@@ -14,6 +15,12 @@ extension AccountSession {
         let client = TempoClient(baseURL: configuration.apiBaseURL) {
             try await authenticator.accessToken()
         }
-        return AccountSession(authenticator: authenticator, fetchMe: client.me)
+        return try AccountSession(authenticator: authenticator, fetchMe: client.me) { accountID in
+            let container = try ModelContainer(
+                for: StoredRecord.self,
+                configurations: ModelConfiguration("tempo.\(accountID)", groupContainer: .none, cloudKitDatabase: .none)
+            )
+            return try SyncStore(container: container, api: client)
+        }
     }
 }

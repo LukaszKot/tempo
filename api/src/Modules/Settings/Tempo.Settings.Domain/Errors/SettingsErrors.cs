@@ -12,4 +12,16 @@ public static class SettingsErrors
     public static readonly Error CycleLengthOutOfRange = new(
         "settings.cycleLength",
         $"A cycle has {CycleLength.Min} to {CycleLength.Max} Sessions.");
+
+    public static readonly Error UnknownSound = new(
+        "settings.sound",
+        $"A sound is one of: {string.Join(", ", Enum.GetNames<Sound>())}.");
+
+    public static readonly Error VolumeOutOfRange = new(
+        "settings.volume",
+        $"A volume is {PhaseEndSound.MinVolume} to {PhaseEndSound.MaxVolume}.");
+
+    public static readonly Error UnknownAppearance = new(
+        "settings.appearance",
+        $"An appearance is one of: {string.Join(", ", Enum.GetNames<Appearance>())}.");
 }

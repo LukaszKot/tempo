@@ -1,15 +1,15 @@
 using System.Security.Claims;
+using System.Text.Json.Serialization;
 
 using Mediator;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 
-using Tempo.Accounts.Application.Commands;
-using Tempo.Accounts.Contracts;
 using Tempo.Accounts.Infrastructure;
 using Tempo.Api;
 using Tempo.Api.Filters;
+using Tempo.Api.OpenApi;
 using Tempo.Messaging;
 using Tempo.Sessions.Infrastructure;
 using Tempo.Settings.Infrastructure;
@@ -23,16 +23,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<AccountFilter>();
+    options.Filters.Add<WriteConflictFilter>();
     options.Filters.Add(new ProducesAttribute("application/json"));
-});
+}).AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddMediator((MediatorOptions options) =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
-    options.Assemblies = [typeof(ProvisionAccountCommand), typeof(ProvisionAccountHandler)];
     options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
 });
 builder.Services.AddHealthChecks();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<NullableObjectTransformer>());
 builder.Services.AddTempoMessaging(builder.Configuration);
 builder.Services.AddTimerModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);

@@ -1,10 +1,14 @@
-import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import { useColorScheme } from '@mui/material/styles'
 import AccountSetting from '../components/AccountSetting'
 import SegmentedControl from '../components/SegmentedControl'
-
-type Appearance = 'system' | 'light' | 'dark'
+import PresetNotice from '../settings/PresetNotice'
+import SettingRow from '../settings/SettingRow'
+import SettingsSection from '../settings/SettingsSection'
+import SoundSetting from '../settings/SoundSetting'
+import TimerSettingsFields from '../settings/TimerSettingsFields'
+import { effectiveTimerSettings, type Appearance } from '../sync/records'
+import { useSynced } from '../sync/syncContext'
 
 const appearances: { value: Appearance; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -13,40 +17,62 @@ const appearances: { value: Appearance; label: string }[] = [
 ]
 
 export default function SettingsPage() {
-  const { mode, setMode } = useColorScheme()
+  const { store, settings, tags, selectedTag } = useSynced()
+  const presetTag = selectedTag?.preset ? selectedTag : null
 
   return (
     <>
-      <Typography variant="h1" sx={{ mb: 3 }}>
+      <Typography variant="h1" sx={{ mb: 4 }}>
         Settings
       </Typography>
-      {mode && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1.5,
-            py: 2,
-            borderTop: 1,
-            borderBottom: 1,
-            borderColor: 'divider',
-          }}
-        >
-          <Typography id="appearance-label" component="span">
-            Appearance
-          </Typography>
+      <SettingsSection title="Timer">
+        {presetTag && <PresetNotice tag={presetTag} />}
+        <TimerSettingsFields
+          key={presetTag?.id}
+          value={effectiveTimerSettings(settings, selectedTag)}
+          disabled={presetTag !== null}
+          onChange={(change) => void store.changeSettings(change)}
+        />
+      </SettingsSection>
+      <SettingsSection title="Sounds">
+        <SoundSetting
+          label="Session Complete"
+          sound={settings.sessionCompleteSound}
+          volume={settings.sessionCompleteVolume}
+          onSoundChange={(sessionCompleteSound) =>
+            void store.changeSettings({ sessionCompleteSound })
+          }
+          onVolumeChange={(sessionCompleteVolume) =>
+            void store.changeSettings({ sessionCompleteVolume })
+          }
+        />
+        <SoundSetting
+          label="Break Complete"
+          sound={settings.breakCompleteSound}
+          volume={settings.breakCompleteVolume}
+          onSoundChange={(breakCompleteSound) =>
+            void store.changeSettings({ breakCompleteSound })
+          }
+          onVolumeChange={(breakCompleteVolume) =>
+            void store.changeSettings({ breakCompleteVolume })
+          }
+        />
+      </SettingsSection>
+      <SettingsSection title="General">
+        <SettingRow label="Appearance" labelId="appearance-label">
           <SegmentedControl
             name="appearance"
             labelledBy="appearance-label"
             options={appearances}
-            value={mode}
-            onChange={setMode}
+            value={settings.appearance}
+            onChange={(appearance) => void store.changeSettings({ appearance })}
           />
-        </Box>
-      )}
-      <AccountSetting />
+        </SettingRow>
+        <SettingRow label={tags.length === 1 ? '1 tag' : `${tags.length} tags`}>
+          <Button href="/settings/tags">Manage tags</Button>
+        </SettingRow>
+        <AccountSetting />
+      </SettingsSection>
     </>
   )
 }

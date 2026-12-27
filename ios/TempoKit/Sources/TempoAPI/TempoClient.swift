@@ -3,7 +3,7 @@ import OpenAPIRuntime
 import OpenAPIURLSession
 
 public struct TempoClient: Sendable {
-    private let client: Client
+    let client: Client
 
     public init(
         baseURL: URL,
@@ -18,15 +18,17 @@ public struct TempoClient: Sendable {
     }
 
     public func me() async throws -> Me {
-        do {
+        try await reportingErrors {
             switch try await client.getApiV1Me() {
-            case .ok(let response):
-                return try response.body.json
-            case .undocumented(statusCode: 401, _):
-                throw TempoClientError.unauthorized
-            case .undocumented(let statusCode, _):
-                throw TempoClientError.unexpectedStatus(statusCode)
+            case .ok(let response): try response.body.json
+            case .undocumented(let statusCode, _): throw TempoClientError(statusCode: statusCode)
             }
+        }
+    }
+
+    func reportingErrors<Value>(_ call: () async throws -> Value) async throws -> Value {
+        do {
+            return try await call()
         } catch let error as ClientError {
             throw error.underlyingError
         }

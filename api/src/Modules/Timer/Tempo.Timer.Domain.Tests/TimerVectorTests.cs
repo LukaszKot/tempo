@@ -39,6 +39,8 @@ public class TimerVectorTests
             "next" => t => t.Next(when.At),
             "previous" => t => t.Previous(when.At),
             "restart" => t => t.RestartCycle(),
+            "setDuration" => t => t.SetRemaining(Given.Minutes(when.Minutes!.Value), when.At),
+            "changeSettings" => t => t.ChangeSettings(when.Settings!.ToSettings(), when.At),
             "tick" => t => t.AdvanceTo(when.At),
             _ => throw new InvalidOperationException($"Unknown action '{when.Action}'."),
         };
@@ -84,5 +86,5 @@ public class TimerVectorTests
         public TimerStatus ToStatus() => Given.Status(Phase, State, CycleProgress, RemainingSeconds, WillCompleteAt);
     }
 
-    private sealed record TimerAction(string Action, DateTimeOffset At);
+    private sealed record TimerAction(string Action, DateTimeOffset At, int? Minutes, SettingsJson? Settings);
 }

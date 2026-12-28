@@ -185,11 +185,15 @@ async function mockApi(page: Page, server: FakeApi) {
   })
 }
 
+export async function mockServer(page: Page, server: FakeApi) {
+  await mockSignIn(page)
+  await mockApi(page, server)
+}
+
 export const test = base.extend<{ server: FakeApi }>({
   server: async ({ page }, provide) => {
     const server = new FakeApi()
-    await mockSignIn(page)
-    await mockApi(page, server)
+    await mockServer(page, server)
     await provide(server)
   },
 })

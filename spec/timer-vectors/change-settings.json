@@ -1,0 +1,544 @@
+{
+  "description": "Changed settings apply to a live timer.",
+  "cases": [
+    {
+      "name": "a pending Session takes the new duration",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 50,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 3000,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a pending Short Break takes the new duration",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 10,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a running Session keeps its time",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:10:00Z",
+        "settings": {
+          "sessionMinutes": 50,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 900,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      }
+    },
+    {
+      "name": "a paused Session keeps its time",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:10:00Z",
+        "settings": {
+          "sessionMinutes": 50,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a one-off duration survives a change to another phase's duration",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 2700,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 10,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": true,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 2700,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a one-off duration gives way to a change to this phase's duration",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 2700,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 50,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 3000,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "phases that ended before the change follow the old settings",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:27:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 10,
+          "longBreakMinutes": 30,
+          "cycleLength": 4,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 180,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      }
+    },
+    {
+      "name": "a shorter cycle moves a Session beyond it to the last Session",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 4,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:10:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 2,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 2,
+        "remainingSeconds": 900,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      }
+    },
+    {
+      "name": "a shorter cycle keeps a Session within it",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 3,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a shorter cycle moves a Short Break beyond it to the last Session number",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "paused",
+        "cycleProgress": 3,
+        "remainingSeconds": 120,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 2,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 120,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a shorter cycle moves a Long Break to the new last Session number",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 4,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 2,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 1800,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a longer cycle keeps the Session number",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 4,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:00:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 6,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 4,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a longer cycle moves a Long Break to the new last Session number",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "running",
+        "cycleProgress": 4,
+        "remainingSeconds": 1800,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      },
+      "when": {
+        "action": "changeSettings",
+        "at": "2026-01-01T09:10:00Z",
+        "settings": {
+          "sessionMinutes": 25,
+          "shortBreakMinutes": 5,
+          "longBreakMinutes": 30,
+          "cycleLength": 6,
+          "autoStartBreaks": false,
+          "autoStartSessions": false
+        }
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "running",
+        "cycleProgress": 6,
+        "remainingSeconds": 1200,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      }
+    },
+    {
+      "name": "the Short Break after a shortened cycle leads to its last Session",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 2,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "next",
+        "at": "2026-01-01T09:00:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 2,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a Short Break with cycle length 1 leads to Session 1",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 1,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": "2026-01-01T09:05:00Z"
+      },
+      "when": {
+        "action": "tick",
+        "at": "2026-01-01T09:05:00Z"
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      }
+    }
+  ]
+}

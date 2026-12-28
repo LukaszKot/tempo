@@ -5,11 +5,13 @@ on:
     types: [opened, synchronize, reopened, closed]
     paths:
       - "web/**"
+      - "spec/**"
       - ".github/workflows/web.yml"
   push:
     branches: [main]
     paths:
       - "web/**"
+      - "spec/**"
       - ".github/workflows/web.yml"
 
 permissions:

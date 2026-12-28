@@ -79,6 +79,14 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
 
     public void RestartCycle() => Status = PendingStatus(TimerPhase.Session, CycleProgress.First);
 
+    public void SetRemaining(PhaseDuration duration, DateTimeOffset now)
+    {
+    }
+
+    public void ChangeSettings(TimerSettings settings, DateTimeOffset now)
+    {
+    }
+
     public void AdvanceTo(DateTimeOffset now)
     {
         while (Status is { State: TimerState.Running, WillCompleteAt: { } end } && end <= now)

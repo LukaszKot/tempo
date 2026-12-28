@@ -1,0 +1,245 @@
+{
+  "description": "Setting the current phase's duration sets the time left, once.",
+  "cases": [
+    {
+      "name": "a pending Session gets the new duration",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:00:00Z",
+        "minutes": 45
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 2700,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a running Session keeps running with the new time left",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:10:00Z",
+        "minutes": 30
+      },
+      "then": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1800,
+        "willCompleteAt": "2026-01-01T09:40:00Z"
+      }
+    },
+    {
+      "name": "a paused Session stays paused with the new time left",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:10:00Z",
+        "minutes": 20
+      },
+      "then": {
+        "phase": "session",
+        "state": "paused",
+        "cycleProgress": 2,
+        "remainingSeconds": 1200,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a pending Short Break gets the new duration",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 300,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:00:00Z",
+        "minutes": 10
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "a running Long Break keeps running with the new time left",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "longBreak",
+        "state": "running",
+        "cycleProgress": 4,
+        "remainingSeconds": 1800,
+        "willCompleteAt": "2026-01-01T09:30:00Z"
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:10:00Z",
+        "minutes": 1
+      },
+      "then": {
+        "phase": "longBreak",
+        "state": "running",
+        "cycleProgress": 4,
+        "remainingSeconds": 60,
+        "willCompleteAt": "2026-01-01T09:11:00Z"
+      }
+    },
+    {
+      "name": "the longest duration is 90 minutes",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": null
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:00:00Z",
+        "minutes": 90
+      },
+      "then": {
+        "phase": "session",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 5400,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "after time is up it applies to the next phase",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": false,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:27:00Z",
+        "minutes": 10
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "pending",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": null
+      }
+    },
+    {
+      "name": "after time is up it applies to the auto-started next phase",
+      "settings": {
+        "sessionMinutes": 25,
+        "shortBreakMinutes": 5,
+        "longBreakMinutes": 30,
+        "cycleLength": 4,
+        "autoStartBreaks": true,
+        "autoStartSessions": false
+      },
+      "given": {
+        "phase": "session",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 1500,
+        "willCompleteAt": "2026-01-01T09:25:00Z"
+      },
+      "when": {
+        "action": "setDuration",
+        "at": "2026-01-01T09:27:00Z",
+        "minutes": 10
+      },
+      "then": {
+        "phase": "shortBreak",
+        "state": "running",
+        "cycleProgress": 1,
+        "remainingSeconds": 600,
+        "willCompleteAt": "2026-01-01T09:37:00Z"
+      }
+    }
+  ]
+}

@@ -131,6 +131,44 @@ public class LiveTimerTests
     }
 
     [Fact]
+    public void ChangeSettings_replaces_the_settings()
+    {
+        var timer = RunningSession();
+        var settings = Given.Settings(cycleLength: 2, autoStart: true);
+
+        timer.ChangeSettings(settings, Nine.AddMinutes(5));
+
+        Assert.Equal(settings, timer.Settings);
+        Assert.Empty(timer.DomainEvents);
+    }
+
+    [Fact]
+    public void SetRemaining_keeps_the_settings_and_raises_no_events_of_its_own()
+    {
+        var timer = RunningSession();
+
+        timer.SetRemaining(Given.Minutes(40), Nine.AddMinutes(5));
+
+        Assert.Equal(Settings(), timer.Settings);
+        Assert.Equal(Nine.AddMinutes(45), timer.Status.WillCompleteAt);
+        Assert.Empty(timer.DomainEvents);
+    }
+
+    [Fact]
+    public void Live_edits_after_time_is_up_complete_the_phase_first()
+    {
+        var completed = new PhaseCompleted(Account, TimerPhase.Session, Given.Progress(1), Nine.AddMinutes(25));
+        var edited = RunningSession();
+        var changed = RunningSession();
+
+        edited.SetRemaining(Given.Minutes(10), Nine.AddMinutes(27));
+        changed.ChangeSettings(Given.Settings(cycleLength: 2), Nine.AddMinutes(27));
+
+        Assert.Equal([completed], edited.DomainEvents);
+        Assert.Equal([completed], changed.DomainEvents);
+    }
+
+    [Fact]
     public void ClearDomainEvents_empties_the_list()
     {
         var timer = RunningSession();

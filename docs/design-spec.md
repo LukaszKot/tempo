@@ -113,6 +113,9 @@ The iPhone app uses a tab bar with Timer, Statistics and Settings. The web app s
 - **Previous / Next:** move one phase along the cycle and leave it pending at its full duration, from any state; they never auto-start. Previous at Session 1 stays on Session 1. Next on a Long Break completes the cycle.
 - **Pause:** Stop keeps the remaining time. Each pause SHOULD be counted as an interruption on the session.
 - **Repeated controls:** Start while running, and Stop while paused or pending, change nothing, so a repeated tap, Shortcut or synced message is harmless.
+- **Changing the current phase's duration:** sets the time left to 1 to 90 minutes, in any state. A running phase keeps running. It applies once: the settings don't change.
+- **Changing settings while a timer is live:** a pending phase takes its new duration at once; a running or paused phase keeps its time. Cycle length and auto-start apply at once. If the cycle gets shorter than the current Session number, the timer moves to the last Session of the cycle.
+- **Session title:** stays until the user changes it.
 - **Presets:** choosing a tag that has a preset swaps in its durations, cycle and auto-start settings. Settings shows "Preset active". Deselecting the tag restores the previous settings.
 - **Sleep and quit:** state persists when the app or tab closes. A running timer is computed from wall-clock time, so it stays correct after the phone locks or the tab goes to the background. Phases that end in the meantime are caught up: each auto-started phase starts when the one before it ended (`willCompleteAt`) *(proposed)*.
 - **Sync:** with Timer Sync on, every state change is sent to the Tempo backend and the other client follows it. Stats sync independently.

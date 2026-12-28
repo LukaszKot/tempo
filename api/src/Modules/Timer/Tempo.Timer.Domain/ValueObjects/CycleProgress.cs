@@ -16,9 +16,13 @@ public sealed record CycleProgress
     public static Result<CycleProgress> Create(int value) =>
         value >= 1 ? new CycleProgress(value) : TimerErrors.CycleProgressOutOfRange;
 
+    public static CycleProgress LastOf(CycleLength cycleLength) => new(cycleLength.Value);
+
     public bool Completes(CycleLength cycleLength) => Value >= cycleLength.Value;
 
     public bool Exceeds(CycleLength cycleLength) => Value > cycleLength.Value;
+
+    public CycleProgress CappedAt(CycleLength cycleLength) => Exceeds(cycleLength) ? LastOf(cycleLength) : this;
 
     public CycleProgress Next() => new(Value + 1);
 

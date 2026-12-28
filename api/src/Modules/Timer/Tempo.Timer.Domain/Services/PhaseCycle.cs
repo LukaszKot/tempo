@@ -12,7 +12,7 @@ internal static class PhaseCycle
         {
             TimerPhase.Session when cycleProgress.Completes(cycleLength) => (TimerPhase.LongBreak, cycleProgress),
             TimerPhase.Session => (TimerPhase.ShortBreak, cycleProgress),
-            TimerPhase.ShortBreak => (TimerPhase.Session, cycleProgress.Next()),
+            TimerPhase.ShortBreak => (TimerPhase.Session, cycleProgress.Next().CappedAt(cycleLength)),
             _ => (TimerPhase.Session, CycleProgress.First),
         };
 

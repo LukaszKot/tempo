@@ -1,10 +1,9 @@
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
 import ChoiceSelect from './ChoiceSelect'
+import { isDuration, maxMinutes, minMinutes } from './durations'
 import SettingRow from './SettingRow'
 
-const min = 1
-const max = 90
 const custom = 'custom'
 
 type Props = {
@@ -66,7 +65,7 @@ function CustomMinutes({ label, value, disabled, onChange }: CustomProps) {
 
   function commit() {
     const minutes = Number(draft)
-    const valid = Number.isInteger(minutes) && minutes >= min && minutes <= max
+    const valid = isDuration(minutes)
     setInvalid(!valid)
     if (valid && minutes !== value) {
       onChange(minutes)
@@ -81,7 +80,7 @@ function CustomMinutes({ label, value, disabled, onChange }: CustomProps) {
       value={draft}
       disabled={disabled}
       error={invalid}
-      helperText={invalid && `Enter ${min} to ${max} minutes.`}
+      helperText={invalid && `Enter ${minMinutes} to ${maxMinutes} minutes.`}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
@@ -89,7 +88,14 @@ function CustomMinutes({ label, value, disabled, onChange }: CustomProps) {
           commit()
         }
       }}
-      slotProps={{ htmlInput: { 'aria-label': label, min, max, step: 1 } }}
+      slotProps={{
+        htmlInput: {
+          'aria-label': label,
+          min: minMinutes,
+          max: maxMinutes,
+          step: 1,
+        },
+      }}
       sx={{ width: 96, '& .MuiFormHelperText-root': { mx: 0 } }}
     />
   )

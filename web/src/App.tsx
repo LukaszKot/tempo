@@ -13,6 +13,8 @@ import StatisticsPage from './pages/StatisticsPage'
 import TagsPage from './pages/TagsPage'
 import TimerPage from './pages/TimerPage'
 import SyncProvider from './sync/SyncProvider'
+import TimerProvider from './timer/TimerProvider'
+import { useSettingsShortcut } from './timer/useShortcuts'
 
 export default function App() {
   const { accounts, inProgress } = useMsal()
@@ -24,7 +26,12 @@ export default function App() {
     return (
       <SyncProvider account={account} onSignInRequired={requireSignIn}>
         <AppearanceSync />
-        <Shell />
+        <TimerProvider
+          key={account.homeAccountId}
+          accountId={account.homeAccountId}
+        >
+          <Shell />
+        </TimerProvider>
       </SyncProvider>
     )
   }
@@ -34,6 +41,7 @@ export default function App() {
 function Shell() {
   const theme = useTheme()
   const wide = useMediaQuery(theme.breakpoints.up('md'), { noSsr: true })
+  useSettingsShortcut()
 
   return (
     <>

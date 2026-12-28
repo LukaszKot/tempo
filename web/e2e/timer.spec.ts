@@ -98,6 +98,12 @@ test("clicking the countdown changes this phase's time only", async ({
   await expect(dialog).toBeHidden()
   await expect(countdown(page)).toHaveText('45:00')
 
+  await countdown(page).click()
+  await dialog.getByRole('spinbutton', { name: 'Minutes' }).fill('40')
+  await page.keyboard.press('Enter')
+  await expect(countdown(page)).toHaveText('40:00')
+  await expect(button(page, 'Start')).toBeVisible()
+
   await button(page, 'Start').click()
   await countdown(page).click()
   const minutes = dialog.getByRole('spinbutton', { name: 'Minutes' })
@@ -123,6 +129,7 @@ test('the title can be edited, and an empty one becomes Session', async ({
 
   await rename(page, 'Write the report')
   await expect(title).toHaveText('Write the report')
+  await expect(button(page, 'Start')).toBeVisible()
 
   await title.click()
   await page.getByRole('textbox', { name: 'Session title' }).fill('Other')
@@ -213,31 +220,4 @@ test('a phase that ends while the tab is closed is caught up', async ({
   await expect(phase(reopened)).toHaveText('Short Break')
   await expect(countdown(reopened)).toHaveText('05:00')
   await expect(button(reopened, 'Start')).toBeVisible()
-})
-
-test('a tag with a preset updates a pending Session', async ({
-  page,
-  server,
-}) => {
-  server.tags = server.tags.map((tag) =>
-    tag.title === 'Work'
-      ? {
-          ...tag,
-          preset: {
-            sessionMinutes: 50,
-            shortBreakMinutes: 10,
-            longBreakMinutes: 20,
-            cycleLength: 2,
-            autoStartBreaks: false,
-            autoStartSessions: false,
-          },
-        }
-      : tag,
-  )
-  await page.reload()
-  await page.getByRole('combobox', { name: 'Tag' }).click()
-  await page.getByRole('option', { name: 'Work' }).click()
-
-  await expect(countdown(page)).toHaveText('50:00')
-  await expect(phase(page)).toHaveText('Session 1 of 2')
 })

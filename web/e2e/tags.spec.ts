@@ -85,6 +85,9 @@ test("selecting a tag applies its preset and deselecting it restores the user's 
   await section(page, 'Timer').click()
   await page.getByRole('combobox', { name: 'Tag' }).click()
   await page.getByRole('option', { name: 'Work' }).click()
+  await expect(page.getByRole('button', { name: /^Change time/ })).toHaveText(
+    '90:00',
+  )
   await section(page, 'Settings').click()
 
   const session = page.getByRole('combobox', { name: 'Session', exact: true })
@@ -100,6 +103,9 @@ test("selecting a tag applies its preset and deselecting it restores the user's 
   await section(page, 'Timer').click()
   await page.getByRole('combobox', { name: 'Tag' }).click()
   await page.getByRole('option', { name: 'No tag' }).click()
+  await expect(page.getByRole('button', { name: /^Change time/ })).toHaveText(
+    '25:00',
+  )
   await section(page, 'Settings').click()
 
   await expect(page.getByText('Preset active')).toBeHidden()

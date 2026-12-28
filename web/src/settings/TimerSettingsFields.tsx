@@ -1,12 +1,10 @@
 import type { TimerSettings } from '../sync/records'
 import ChoiceSelect from './ChoiceSelect'
+import { durationPresets } from './durations'
 import MinutesSetting from './MinutesSetting'
 import SettingRow from './SettingRow'
 import SwitchSetting from './SwitchSetting'
 
-const sessionPresets = [15, 20, 25, 30, 45, 50, 60, 90]
-const shortBreakPresets = [5, 10]
-const longBreakPresets = [15, 20, 30]
 const cycleLengths = Array.from({ length: 10 }, (_, index) => ({
   value: index + 1,
   label: String(index + 1),
@@ -27,21 +25,21 @@ export default function TimerSettingsFields({
     <>
       <MinutesSetting
         label="Session"
-        presets={sessionPresets}
+        presets={durationPresets.session}
         value={value.sessionMinutes}
         disabled={disabled}
         onChange={(sessionMinutes) => onChange({ sessionMinutes })}
       />
       <MinutesSetting
         label="Short Break"
-        presets={shortBreakPresets}
+        presets={durationPresets.shortBreak}
         value={value.shortBreakMinutes}
         disabled={disabled}
         onChange={(shortBreakMinutes) => onChange({ shortBreakMinutes })}
       />
       <MinutesSetting
         label="Long Break"
-        presets={longBreakPresets}
+        presets={durationPresets.longBreak}
         value={value.longBreakMinutes}
         disabled={disabled}
         onChange={(longBreakMinutes) => onChange({ longBreakMinutes })}

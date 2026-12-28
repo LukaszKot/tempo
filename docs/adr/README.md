@@ -22,4 +22,4 @@ Tempo builds on `platform`'s ADRs (shared tenant ADR-0002, Container Apps enviro
 | [0014](0014-commands-through-mediator-and-unit-of-work.md) | Commands through Mediator, with a unit of work that saves | accepted | 2026-12-21 | PA-177 |
 | [0015](0015-ios-app-tooling-sign-in-and-testflight.md) | iPhone app: project, API client, sign-in gate and TestFlight | accepted | 2026-12-25 | PA-178 |
 | [0016](0016-settings-and-tag-sync.md) | Settings and tags: sync protocol, presets and the web sign-in gate | accepted | 2026-12-27 | PA-180 |
-| [0017](0017-web-timer-and-live-edits.md) | Editing a live timer, and where the web app keeps it | proposed | 2026-12-28 | PA-181 |
+| [0017](0017-web-timer-and-live-edits.md) | Editing a live timer, and where the web app keeps it | accepted | 2026-12-28 | PA-181 |

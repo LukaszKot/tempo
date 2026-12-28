@@ -1,7 +1,7 @@
 # ADR-0017: Editing a live timer, and where the web app keeps it
 
 **Date**: 2026-12-28
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-181
 

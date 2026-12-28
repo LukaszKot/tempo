@@ -177,17 +177,50 @@ test('Space starts the timer right after another control was clicked', async ({
   await expect(button(page, 'Stop')).toBeVisible()
 })
 
-test('Esc closes the dialog and the comma shortcut opens Settings', async ({
-  page,
-}) => {
+test('Esc closes the dialog', async ({ page }) => {
   await countdown(page).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(countdown(page)).toHaveText('25:00')
+})
 
-  await page.keyboard.press('ControlOrMeta+Comma')
+test('S opens Settings from any page', async ({ page }) => {
+  await page.keyboard.press('s')
   await expect(page).toHaveURL('/settings')
+
+  await openSection(page, 'Statistics')
+  await page.keyboard.press('s')
+  await expect(page).toHaveURL('/settings')
+
+  await openSection(page, 'Timer')
+  await button(page, 'Start').click()
+  await page.keyboard.press('s')
+  await expect(page).toHaveURL('/settings')
+})
+
+test('S does nothing while typing, in a dialog or menu, or with a modifier', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: /^Edit title/ }).click()
+  const field = page.getByRole('textbox', { name: 'Session title' })
+  await field.fill('Draft')
+  await field.press('s')
+  await expect(field).toHaveValue('Drafts')
+  await field.press('Escape')
+
+  await countdown(page).click()
+  await page.getByRole('button', { name: 'Cancel' }).press('s')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('combobox', { name: 'Tag' }).click()
+  await page.getByRole('option', { name: 'No tag' }).press('s')
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await button(page, 'Start').press('Alt+s')
+  await expect(page).toHaveURL('/')
 })
 
 test('a running timer survives a reload', async ({ page }) => {

@@ -57,7 +57,7 @@ Tempo has about 30 user-facing features. All of them are free. Platforms: i = iP
 | Surfaces | Browser tab | Remaining time and phase in the tab title; favicon tinted during breaks *(proposed, replaces Flow's menu bar)* | W |
 | Surfaces | Widgets | Daily Quote, Daily Statistics, Tempo Icon (Lock Screen) | i |
 | Surfaces | Live Activity | Lock Screen and Dynamic Island countdown with Start/Stop | i |
-| Input | Keyboard | Space to start/stop, T for the next thread, 1–9 to pick a thread, Esc to close dialogs, ⌘, for settings. Works while the Tempo tab is focused; there are no global hotkeys. | W |
+| Input | Keyboard | Space to start/stop, T for the next thread, 1–9 to pick a thread, Esc to close dialogs, S for settings. Works while the Tempo tab is focused; there are no global hotkeys. | W |
 | Settings | Appearance | System / Light / Dark; dark and tinted app icons on iPhone | i W |
 | Threads | Threads | 1 to 9 named parallel lines of work. Next thread cycles 1 → 2 → 3, or the user picks one directly. Switching doesn't affect the timer. No thread is active during breaks; the previous thread resumes after. Time per thread is tracked in stats. | i W |
 | Timer | Progressive cycle | Starts at 15/5/15/1 (Session / Short Break / Long Break / cycle length). After each completed cycle, one setting that isn't at its maximum is picked at random and raised to its next preset value. Reset progression starts over. | i W |
@@ -200,7 +200,7 @@ Six entities cover everything Tempo persists. TimerStatus is the live timer shap
 | Timer Sync | off | bool |
 | Tab title countdown (web) | on *(proposed)* | bool |
 | Fullscreen at start of break (web) | off | bool |
-| Keyboard shortcuts (web) | on | Space start/stop, T next thread, 1–9 pick thread, Esc close, ⌘, settings |
+| Keyboard shortcuts (web) | on | Space start/stop, T next thread, 1–9 pick thread, Esc close, S settings |
 | Thread count | 1 (proposed) | 1 to 9 (proposed) |
 | Thread names | Thread 1, Thread 2, … | free text per thread |
 | Progressive cycle | off | bool; when on, also stores the ladder position of each of the 4 settings |

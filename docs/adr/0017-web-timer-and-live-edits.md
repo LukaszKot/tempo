@@ -33,7 +33,7 @@ Both actions first apply any phase ends up to their time, with the old settings,
 ### Domain model
 
 - **Aggregate:** `LiveTimer` gains the commands `SetRemaining(PhaseDuration, now)` and `ChangeSettings(TimerSettings, now)`. They take valid value objects, so they can't fail (ADR-0006).
-- **Value object:** `CycleProgress` gains `CappedAt(CycleLength)`.
+- **Value object:** `CycleProgress` gains `CappedAt(CycleLength)` and `LastOf(CycleLength)`.
 - **Invariants:** unchanged. `ChangeSettings` keeps `cycleProgress` within the new cycle length.
 - **Domain events:** none new.
 

@@ -17,7 +17,7 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
         Status = status;
     }
 
-    public TimerSettings Settings { get; }
+    public TimerSettings Settings { get; private set; }
 
     public TimerStatus Status { get; private set; }
 
@@ -81,10 +81,30 @@ public sealed class LiveTimer : AggregateRoot<AccountId>
 
     public void SetRemaining(PhaseDuration duration, DateTimeOffset now)
     {
+        AdvanceTo(now);
+
+        var remainingTime = RemainingTime.Of(duration);
+        Status = Status.State switch
+        {
+            TimerState.Running => TimerStatus.Running(
+                Status.Phase, Status.CycleProgress, remainingTime, now.AddSeconds(duration.Seconds)),
+            TimerState.Paused => TimerStatus.Paused(Status.Phase, Status.CycleProgress, remainingTime),
+            _ => TimerStatus.Pending(Status.Phase, Status.CycleProgress, remainingTime),
+        };
     }
 
     public void ChangeSettings(TimerSettings settings, DateTimeOffset now)
     {
+        AdvanceTo(now);
+
+        var previous = Settings;
+        Settings = settings;
+        var cycleProgress = Status.Phase == TimerPhase.LongBreak
+            ? CycleProgress.LastOf(settings.CycleLength)
+            : Status.CycleProgress.CappedAt(settings.CycleLength);
+        Status = Status.State == TimerState.Pending && settings.DurationOf(Status.Phase) != previous.DurationOf(Status.Phase)
+            ? PendingStatus(Status.Phase, cycleProgress)
+            : Status.At(cycleProgress);
     }
 
     public void AdvanceTo(DateTimeOffset now)

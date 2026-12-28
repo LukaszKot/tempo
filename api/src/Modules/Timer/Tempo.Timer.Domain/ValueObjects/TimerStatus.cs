@@ -39,6 +39,9 @@ public sealed record TimerStatus
             ? new TimerStatus(phase, state, cycleProgress, remainingTime, willCompleteAt)
             : TimerErrors.WillCompleteAtMismatch;
 
+    internal TimerStatus At(CycleProgress cycleProgress) =>
+        new(Phase, State, cycleProgress, RemainingTime, WillCompleteAt);
+
     internal static TimerStatus Pending(TimerPhase phase, CycleProgress cycleProgress, RemainingTime remainingTime) =>
         new(phase, TimerState.Pending, cycleProgress, remainingTime, null);
 

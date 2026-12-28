@@ -46,7 +46,8 @@ The title stays until the user changes it, like the selected tag. An empty title
 - **Storage:** one `localStorage` record per account, holding the settings the timer runs with, its status and the title. This is an exception to ADR-0001's IndexedDB; settings and tags stay there.
 - **Several tabs:** each action reads the record again before changing it, and the browser's `storage` event updates the other tabs.
 - **Catch-up:** the timer is brought up to the current time when the app opens, once a second while running, and when the tab becomes visible.
-- **Keyboard:** Space starts and stops the timer on the Timer page only. In a text field, in a dialog or on a focused control, Space keeps its normal meaning. ⌘, (or Ctrl+,) opens Settings from any page.
+- **Keyboard:** Space starts and stops the timer on the Timer page only. In a text field, in a dialog or on a focused control, Space keeps its normal meaning. S opens Settings from any page, except in a text field, a dialog or an open menu.
+  - *Amended 2026-12-28 (PA-552):* this was ⌘, (or Ctrl+,), but it didn't work in Chrome or Safari. The owner chose S.
 
 ## Alternatives Considered
 
@@ -81,4 +82,4 @@ The title stays until the user changes it, like the selected tag. An empty title
 - A Session's planned length can't be read from the status after an edit. PA-186, which records it, has to decide how to track it.
 
 ### Risks
-- **The browser may keep ⌘, for its own settings.** It has to be checked in real Chrome and Safari. Mitigation: Settings is always one click away, and another key can be chosen.
+- **A single-letter shortcut can be pressed by accident.** It only changes the page, and the timer keeps running.

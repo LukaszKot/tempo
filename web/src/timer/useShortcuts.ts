@@ -5,6 +5,8 @@ import { useTimer } from './timerContext'
 const keepsSpace =
   'input, textarea, button, a, [role="combobox"], [role="presentation"], [role="dialog"]'
 
+const keepsLetters = 'input, textarea, [role="presentation"], [role="dialog"]'
+
 export function useStartStopShortcut() {
   const { store } = useTimer()
 
@@ -35,8 +37,14 @@ export function useSettingsShortcut() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === ',' && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
+      const target = event.target as Element
+      if (
+        event.key.toLowerCase() === 's' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !target.closest(keepsLetters)
+      ) {
         void navigate('/settings')
       }
     }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SessionTitleField: View {
     @Environment(TimerStore.self) private var timer
+    @Environment(\.scenePhase) private var scenePhase
     @State private var draft = ""
     @FocusState private var isFocused: Bool
 
@@ -15,6 +16,7 @@ struct SessionTitleField: View {
             .frame(minHeight: 44)
             .onChange(of: timer.title, initial: true, showTitle)
             .onChange(of: isFocused, saveWhenDone)
+            .onChange(of: scenePhase, saveWhenLeaving)
             .onDisappear(perform: save)
     }
 
@@ -24,6 +26,12 @@ struct SessionTitleField: View {
 
     private func saveWhenDone() {
         if !isFocused {
+            save()
+        }
+    }
+
+    private func saveWhenLeaving() {
+        if scenePhase != .active {
             save()
         }
     }

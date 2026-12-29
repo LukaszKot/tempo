@@ -5,6 +5,7 @@ struct DurationSheet: View {
 
     @Environment(TimerStore.self) private var timer
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric private var presetWidth = 76.0
     @State private var minutes: Int
 
     init(phase: TimerPhase, minutes: Int) {
@@ -20,12 +21,13 @@ struct DurationSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 76))]) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: presetWidth))]) {
                         ForEach(phase.presets, id: \.self) { preset in
                             Button {
                                 set(preset)
                             } label: {
                                 Text("\(preset) min")
+                                    .lineLimit(1)
                                     .frame(maxWidth: .infinity, minHeight: 32)
                             }
                         }

@@ -126,4 +126,17 @@ struct TimerStoreTests {
 
         #expect(store.status.phase == .shortBreak)
     }
+
+    @Test func `Running a started timer counts down until it's cancelled`() async throws {
+        let store = try TimerStore(container: container, settings: TimerSettings())
+        store.act(.start)
+        let countdown = Task { await store.run() }
+
+        try await Task.sleep(for: .seconds(1.5))
+
+        #expect(store.status.remainingSeconds < 1_500)
+        countdown.cancel()
+        await countdown.value
+        #expect(store.status.state == .running)
+    }
 }

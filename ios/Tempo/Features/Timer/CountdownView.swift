@@ -17,6 +17,7 @@ struct CountdownView: View {
             .font(.largeTitle.scaled(by: 2.8))
             .fontWeight(.light)
             .monospacedDigit()
+            .lineHeight(.tight)
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .contentShape(.rect)

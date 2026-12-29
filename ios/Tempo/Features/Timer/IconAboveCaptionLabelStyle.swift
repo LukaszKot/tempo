@@ -6,6 +6,7 @@ struct IconAboveCaptionLabelStyle: LabelStyle {
             configuration.icon
                 .font(.title3)
                 .frame(minHeight: 24)
+                .accessibilityHidden(true)
             configuration.title
                 .font(.caption)
                 .multilineTextAlignment(.center)

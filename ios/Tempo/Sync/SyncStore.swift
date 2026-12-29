@@ -56,7 +56,7 @@ final class SyncStore {
             return
         }
         changed.updatedAt = editTime(after: settings.updatedAt)
-        edit { try write(changed, to: Self.settingsKey, isPending: true) }
+        edit { try context.write(changed, to: Self.settingsKey, isPending: true) }
     }
 
     func addTag(_ draft: TagDraft) {
@@ -68,7 +68,7 @@ final class SyncStore {
             preset: draft.preset,
             updatedAt: editTime(after: 0)
         )
-        edit { try write(tag, to: Self.tagPrefix + tag.id, isPending: true) }
+        edit { try context.write(tag, to: Self.tagPrefix + tag.id, isPending: true) }
     }
 
     func editTag(_ id: SessionTag.ID, _ draft: TagDraft) {
@@ -91,7 +91,7 @@ final class SyncStore {
     }
 
     func selectTag(_ id: SessionTag.ID?) {
-        persist { try write(id, to: Self.selectedTagKey, isPending: false) }
+        persist { try context.write(id, to: Self.selectedTagKey, isPending: false) }
     }
 
     func sync() async throws {
@@ -129,11 +129,11 @@ final class SyncStore {
             }
             try commit()
         }
-        let changes = try await api.tagChanges(since: try value(String.self, at: Self.cursorKey))
+        let changes = try await api.tagChanges(since: try context.value(String.self, at: Self.cursorKey))
         for tag in changes.tags {
             try merge(tag, into: Self.tagPrefix + tag.id, updatedAt: \.updatedAt)
         }
-        try write(changes.cursor, to: Self.cursorKey, isPending: false)
+        try context.write(changes.cursor, to: Self.cursorKey, isPending: false)
         try commit()
     }
 
@@ -145,7 +145,7 @@ final class SyncStore {
             for var tag in changing {
                 change(&tag)
                 tag.updatedAt = editTime(after: tag.updatedAt)
-                try write(tag, to: Self.tagPrefix + tag.id, isPending: true)
+                try context.write(tag, to: Self.tagPrefix + tag.id, isPending: true)
             }
         }
     }
@@ -171,7 +171,7 @@ final class SyncStore {
     private func markSent<Value: Codable>(
         _ sent: Value, at key: String, updatedAt: KeyPath<Value, Int64>
     ) throws {
-        guard let record = try record(at: key) else {
+        guard let record = try context.record(at: key) else {
             return
         }
         let current = try JSONDecoder().decode(Value.self, from: record.value)
@@ -183,13 +183,13 @@ final class SyncStore {
     private func merge<Value: Codable>(
         _ received: Value, into key: String, updatedAt: KeyPath<Value, Int64>
     ) throws {
-        if let record = try record(at: key), record.isPending {
+        if let record = try context.record(at: key), record.isPending {
             let current = try JSONDecoder().decode(Value.self, from: record.value)
             guard current[keyPath: updatedAt] < received[keyPath: updatedAt] else {
                 return
             }
         }
-        try write(received, to: key, isPending: false)
+        try context.write(received, to: key, isPending: false)
     }
 
     private func commit() throws {
@@ -198,8 +198,8 @@ final class SyncStore {
     }
 
     private func reload() throws {
-        settings = try value(AccountSettings.self, at: Self.settingsKey) ?? AccountSettings()
-        selectedTagID = try value(String?.self, at: Self.selectedTagKey) ?? nil
+        settings = try context.value(AccountSettings.self, at: Self.settingsKey) ?? AccountSettings()
+        selectedTagID = try context.value(String?.self, at: Self.selectedTagKey) ?? nil
         let stored = try records(with: Self.tagPrefix).map { try JSONDecoder().decode(SessionTag.self, from: $0.value) }
         hasPulledTags = !stored.isEmpty
         tags = stored.filter { !$0.isDeleted }.sorted { ($0.order, $0.id) < ($1.order, $1.id) }
@@ -207,24 +207,6 @@ final class SyncStore {
 
     private func pending<Value: Decodable>(_ type: Value.Type, with prefix: String) throws -> [Value] {
         try records(with: prefix).filter(\.isPending).map { try JSONDecoder().decode(type, from: $0.value) }
-    }
-
-    private func value<Value: Decodable>(_ type: Value.Type, at key: String) throws -> Value? {
-        try record(at: key).map { try JSONDecoder().decode(type, from: $0.value) }
-    }
-
-    private func write(_ value: some Encodable, to key: String, isPending: Bool) throws {
-        let data = try JSONEncoder().encode(value)
-        if let record = try record(at: key) {
-            record.value = data
-            record.isPending = isPending
-        } else {
-            context.insert(StoredRecord(key: key, value: data, isPending: isPending))
-        }
-    }
-
-    private func record(at key: String) throws -> StoredRecord? {
-        try context.fetch(FetchDescriptor<StoredRecord>(predicate: #Predicate { $0.key == key })).first
     }
 
     private func records(with prefix: String) throws -> [StoredRecord] {

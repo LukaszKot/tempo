@@ -5,9 +5,9 @@ struct TimerSettingsRows: View {
     @Binding var timer: TimerSettings
 
     var body: some View {
-        MinutesPicker(title: "Session", presets: [15, 20, 25, 30, 45, 50, 60, 90], minutes: $timer.sessionMinutes)
-        MinutesPicker(title: "Short Break", presets: [5, 10], minutes: $timer.shortBreakMinutes)
-        MinutesPicker(title: "Long Break", presets: [15, 20, 30], minutes: $timer.longBreakMinutes)
+        MinutesPicker(title: "Session", presets: TimerPhase.session.presets, minutes: $timer.sessionMinutes)
+        MinutesPicker(title: "Short Break", presets: TimerPhase.shortBreak.presets, minutes: $timer.shortBreakMinutes)
+        MinutesPicker(title: "Long Break", presets: TimerPhase.longBreak.presets, minutes: $timer.longBreakMinutes)
         Picker("Sessions per cycle", selection: $timer.cycleLength) {
             ForEach(1...10, id: \.self) { length in
                 Text(length, format: .number)

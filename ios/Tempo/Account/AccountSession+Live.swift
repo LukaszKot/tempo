@@ -20,7 +20,7 @@ extension AccountSession {
                 for: StoredRecord.self,
                 configurations: ModelConfiguration("tempo.\(accountID)", groupContainer: .none, cloudKitDatabase: .none)
             )
-            return try SyncStore(container: container, api: client)
+            return try AccountStores(container: container, api: client)
         }
     }
 }

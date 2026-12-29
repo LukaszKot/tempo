@@ -4,8 +4,8 @@ struct RootView: View {
     @Environment(AccountSession.self) private var session
 
     var body: some View {
-        if let store = session.store {
-            SignedInView(store: store)
+        if let stores = session.stores {
+            SignedInView(stores: stores)
         } else {
             SignInView()
         }

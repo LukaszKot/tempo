@@ -6,7 +6,7 @@ import TempoAuth
 final class AccountSession {
     private static let defaultTagsAttempts = 5
 
-    private(set) var store: SyncStore?
+    private(set) var stores: AccountStores?
     private(set) var isSigningIn = false
     private(set) var signInFailed = false
     var signOutFailed = false
@@ -14,10 +14,10 @@ final class AccountSession {
 
     @ObservationIgnored private let authenticator: any Authenticator
     @ObservationIgnored private let fetchMe: () async throws -> Me
-    @ObservationIgnored private let openStore: (String) throws -> SyncStore
+    @ObservationIgnored private let openStores: (String) throws -> AccountStores
     @ObservationIgnored private let retryDelay: Duration
 
-    var isSignedIn: Bool { store != nil }
+    var isSignedIn: Bool { stores != nil }
 
     var accountLabel: String {
         guard let me else {
@@ -29,14 +29,14 @@ final class AccountSession {
     init(
         authenticator: any Authenticator,
         fetchMe: @escaping () async throws -> Me,
-        openStore: @escaping (String) throws -> SyncStore,
+        openStores: @escaping (String) throws -> AccountStores,
         retryDelay: Duration = .seconds(2)
     ) throws {
         self.authenticator = authenticator
         self.fetchMe = fetchMe
-        self.openStore = openStore
+        self.openStores = openStores
         self.retryDelay = retryDelay
-        store = try authenticator.accountID.map(openStore)
+        stores = try authenticator.accountID.map(openStores)
     }
 
     func signIn() async {
@@ -45,8 +45,8 @@ final class AccountSession {
         defer { isSigningIn = false }
         do {
             try await authenticator.signIn()
-            store = try authenticator.accountID.map(openStore)
-            signInFailed = store == nil
+            stores = try authenticator.accountID.map(openStores)
+            signInFailed = stores == nil
         } catch AuthenticatorError.cancelled {
             return
         } catch {
@@ -61,7 +61,7 @@ final class AccountSession {
     }
 
     func sync() async {
-        guard let store else {
+        guard let store = stores?.sync else {
             return
         }
         await leaveIfRejected {
@@ -93,7 +93,7 @@ final class AccountSession {
     }
 
     private func leave() {
-        store = nil
+        stores = nil
         me = nil
     }
 }

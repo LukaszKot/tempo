@@ -1,14 +1,18 @@
 import SwiftUI
 
 struct SignedInView: View {
-    let store: SyncStore
+    let stores: AccountStores
 
     @Environment(AccountSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
 
+    private var store: SyncStore { stores.sync }
+    private var timer: TimerStore { stores.timer }
+
     var body: some View {
         MainTabView()
             .environment(store)
+            .environment(timer)
             .preferredColorScheme(store.settings.appearance.colorScheme)
             .task { await session.loadMe() }
             .task(id: scenePhase) { await syncWhenActive() }

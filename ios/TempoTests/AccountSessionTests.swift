@@ -24,13 +24,13 @@ struct AccountSessionTests {
         return try AccountSession(
             authenticator: authenticator,
             fetchMe: fetchMe,
-            openStore: { accountID in
+            openStores: { accountID in
                 let container = try containers[accountID] ?? ModelContainer(
                     for: StoredRecord.self,
                     configurations: ModelConfiguration(accountID, isStoredInMemoryOnly: true)
                 )
                 containers[accountID] = container
-                return try SyncStore(container: container, api: server)
+                return try AccountStores(container: container, api: server)
             },
             retryDelay: .zero
         )
@@ -150,7 +150,7 @@ struct AccountSessionTests {
 
         await session.sync()
 
-        #expect(session.store?.tags == [work])
+        #expect(session.stores?.sync.tags == [work])
     }
 
     @Test func `Being offline while syncing keeps the account signed in`() async throws {
@@ -185,7 +185,7 @@ struct AccountSessionTests {
 
         await session.sync()
 
-        #expect(session.store?.tags == [work])
+        #expect(session.stores?.sync.tags == [work])
         #expect(server.pullCount == 3)
     }
 
@@ -200,16 +200,32 @@ struct AccountSessionTests {
     @Test func `An unsent edit survives signing out, and only for its own account`() async throws {
         server.isOffline = true
         let session = try session(hasAccount: true)
-        session.store?.changeSettings { $0.timer.sessionMinutes = 50 }
+        session.stores?.sync.changeSettings { $0.timer.sessionMinutes = 50 }
 
         await session.signOut()
         authenticator.nextAccountID = "grace"
         await session.signIn()
-        #expect(session.store?.settings.timer.sessionMinutes == 25)
+        #expect(session.stores?.sync.settings.timer.sessionMinutes == 25)
 
         await session.signOut()
         authenticator.nextAccountID = "ada"
         await session.signIn()
-        #expect(session.store?.settings.timer.sessionMinutes == 50)
+        #expect(session.stores?.sync.settings.timer.sessionMinutes == 50)
+    }
+
+    @Test func `Each account keeps its own timer across signing out`() async throws {
+        let session = try session(hasAccount: true)
+        session.stores?.timer.act(.next)
+        #expect(session.stores?.timer.status.phase == .shortBreak)
+
+        await session.signOut()
+        authenticator.nextAccountID = "grace"
+        await session.signIn()
+        #expect(session.stores?.timer.status.phase == .session)
+
+        await session.signOut()
+        authenticator.nextAccountID = "ada"
+        await session.signIn()
+        #expect(session.stores?.timer.status.phase == .shortBreak)
     }
 }

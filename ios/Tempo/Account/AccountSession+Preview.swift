@@ -6,7 +6,7 @@ extension AccountSession {
             return try AccountSession(
                 authenticator: PreviewAuthenticator(accountID: signedIn ? "a1" : nil),
                 fetchMe: { Me(id: "a1", name: "Ada Lovelace", email: "ada@example.test") },
-                openStore: { _ in .preview() }
+                openStores: { _ in AccountStores(sync: .preview(), timer: .preview()) }
             )
         } catch {
             fatalError("The preview session can't start: \(error)")

@@ -49,6 +49,8 @@ xcodebuild test -project Tempo.xcodeproj -scheme Tempo \
   -skipPackagePluginValidation
 ```
 
+They include the shared timer cases in `spec/timer-vectors/`.
+
 The first build takes a few minutes, because it compiles the API client generator.
 
 ## API client

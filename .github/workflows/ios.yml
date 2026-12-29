@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "ios/**"
+      - "spec/**"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]
     paths:
       - "ios/**"
+      - "spec/**"
       - ".github/workflows/ios.yml"
 
 permissions:

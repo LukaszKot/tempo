@@ -27,4 +27,5 @@ struct MainTabView: View {
     MainTabView()
         .environment(AccountSession.preview(signedIn: true))
         .environment(SyncStore.preview())
+        .environment(TimerStore.preview())
 }
